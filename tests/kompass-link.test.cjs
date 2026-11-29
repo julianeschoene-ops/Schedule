@@ -274,7 +274,7 @@ test('new vocabulary tests receive no answer key and use the server result only'
  await authenticate(c);await vm.runInContext("startAssessment('u4-test-1')",c);
  assert.equal(vm.runInContext('deck.length',c),23);assert.equal(vm.runInContext("deck.some(q=>'accepted' in q)",c),false);
  vm.runInContext("AnswerCheck.word=()=>{throw new Error('Test must be marked on server')};for(let n=0;n<23;n++)VocabTest.answer(false)",c);
- await tick();await tick();assert.equal(sent.length,1);assert.ok(sent[0].url.endsWith('submit_vocab'));
+ for(let n=0;n<20&&c.link.attempt.status!=='saved';n++)await tick();assert.equal(sent.length,1);assert.ok(sent[0].url.endsWith('submit_vocab'));
  assert.equal(sent[0].body.p_answers.length,23);assert.equal(sent[0].body.p_answers[0].points,undefined);assert.equal(sent[0].body.p_points,undefined);
  assert.equal(c.link.attempt.status,'saved');assert.match(summary.innerHTML,/30\/52/);assert.match(summary.innerHTML,/Niveau G/);assert.match(summary.innerHTML,/Erreicht/);assert.match(summary.innerHTML,/vorläufig/);
 });
