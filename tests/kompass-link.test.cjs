@@ -4,11 +4,12 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const {webcrypto} = require('node:crypto');
+const {TextEncoder,TextDecoder}=require('node:util');
 const root = path.join(__dirname, '..');
-const tick = () => new Promise(resolve => setImmediate(resolve));
+const tick = () => new Promise(resolve => setTimeout(resolve,100));
 function storage() {
   const data = {};
-  return new Proxy({getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=String(v),removeItem:k=>delete data[k]}, {
+  return new Proxy({getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=String(v),removeItem:k=>delete data[k],get length(){return Object.keys(data).length},key:i=>Object.keys(data)[i]??null}, {
     ownKeys:()=>Object.keys(data),getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})
   });
 }
@@ -16,7 +17,7 @@ const catalog=[{id:'u4-test-1',task_key:'vocab:lwl-u4-test-1',unit:4,title:'Voca
 {id:'u4-test-2',task_key:'vocab:lwl-u4-test-2',unit:4,title:'Vocabulary Test 2',source:'LWL · Station 2 · Aufgabe 3a',list:'17',range:'way – by (bike)',question_count:50,competency_id:'eng5_5',competency_text:'Ich kann Orts- und Zeitangaben verstehen und richtig benutzen.',competency_area:'Sprachliche Mittel – Wortschatz',scope:'Wortschatz-Teilnachweis'}];
 function setup(fetch, hash = '', testCatalog = catalog) {
   const app = {innerHTML:'',insertAdjacentHTML(_position,markup){this.innerHTML=markup+this.innerHTML}}, c = {
-    console,URLSearchParams,AbortController,crypto:webcrypto,Date:class extends Date {},
+    console,URLSearchParams,AbortController,TextEncoder,TextDecoder,crypto:webcrypto,Date:class extends Date {},
     location:{hash,pathname:'/Schedule/',search:''},
     history:{replaceState(_a,_b,url){c.location.hash='';c.lastUrl=url;}},
     document:{querySelector:()=>app,getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},
@@ -77,7 +78,7 @@ test('the level bar advances as soon as an answer earns a star',()=>{
 test('an existing glued QR opens code-and-symbol entry and still requires name confirmation',async()=>{
   const c=setup(async()=>response({ok:true,first_name:'Alex',token:code,pin:'123456'}),'#code='+code);
   assert.equal(c.location.hash,'');assert.equal(c.lastUrl,'/Schedule/');await c.link.boot();assert.equal(c.link.state,'access');assert.equal(c.link.name,'');assert.equal(c.link.active,false);assert.equal(c.link.beginTest('vocab:lwl-u4-test-1','School'),false);
-  await c.link.signIn('4837','fox');assert.equal(c.link.state,'confirm');assert.equal(c.link.active,false);c.link.confirm();assert.equal(c.link.active,true);const saved=c.sessionStorage.getItem(c.link.storageKey);assert.ok(!saved.includes('123456'));assert.ok(!saved.includes('fox'));assert.match(saved,/4837/);
+  await c.link.signIn('4837','fox');assert.equal(c.link.state,'confirm');assert.equal(c.link.active,false);c.link.confirm();assert.equal(c.link.active,true);const saved=c.sessionStorage.getItem(c.link.storageKey);assert.ok(!saved.includes('123456'));assert.ok(!saved.includes('fox'));assert.ok(!saved.includes('4837'));
 });
 test('only an explicit LWL assessment submits; repeated finish sends one attempt; end clears identity',async()=>{
   const submissions=[];
@@ -316,7 +317,7 @@ test('a code-and-symbol response after reset cannot sign in the next child',asyn
  let resolve;const c=setup(()=>new Promise(r=>resolve=r));c.link.enterCode();const p=c.link.signIn('4837','fox');c.link.reset();resolve(response({ok:true,first_name:'Alex',token:code,pin:'123456'}));await p;assert.equal(c.link.state,'guest');assert.equal(c.link.name,'');assert.equal(c.link.active,false);
 });
 test('reload asks for the symbol again and restores pending results only for the matching pupil',async()=>{
- const c=setup(async()=>response({ok:true,first_name:'Alex',token:code,pin:'123456'}));c.sessionStorage.setItem(c.link.storageKey,JSON.stringify({token:code,shortCode:'4837',last:Date.now(),pending:[{p_token:code,p_task_key:'vocab:lwl-u4-test-1',p_attempt_id:'own'},{p_token:'b'.repeat(64),p_task_key:'vocab:lwl-u4-test-1',p_attempt_id:'foreign'}]}));await c.link.boot();assert.equal(c.link.state,'access');assert.equal(c.link.entryCode,'4837');assert.equal(c.link.selectedSymbol,'');await c.link.signIn('4837','fox');assert.equal(c.link.pending.length,1);assert.equal(c.link.pending[0].p_attempt_id,'own');c.link.reset();assert.equal(c.link.entryCode,'');assert.equal(c.link.selectedSymbol,'');
+ const c=setup(async()=>response({ok:true,first_name:'Alex',token:code,pin:'123456'}));c.sessionStorage.setItem(c.link.storageKey,JSON.stringify({token:code,shortCode:'4837',last:Date.now(),pending:[{p_token:code,p_task_key:'vocab:lwl-u4-test-1',p_attempt_id:'own'},{p_token:'b'.repeat(64),p_task_key:'vocab:lwl-u4-test-1',p_attempt_id:'foreign'}]}));await c.link.boot();assert.equal(c.link.state,'access');assert.equal(c.link.entryCode,'');assert.equal(c.link.selectedSymbol,'');await c.link.signIn('4837','fox');assert.equal(c.link.pending.length,1);assert.equal(c.link.pending[0].p_attempt_id,'own');c.link.reset();assert.equal(c.link.entryCode,'');assert.equal(c.link.selectedSymbol,'');
 });
 
 test('a direct LWL exercise link survives initial page load and remains open without a login',async()=>{const c=setup(async()=>response({}),'#lwl5-2d-wb71-11');assert.equal(vm.runInContext('LwlGuide.exercise',c),'wb71-11');assert.match(c.document.querySelector().innerHTML,/WB S. 71/);await c.link.boot();assert.equal(vm.runInContext('LwlGuide.exercise',c),'wb71-11');assert.equal(c.link.active,false);assert.equal(vm.runInContext('mode',c),null);});
