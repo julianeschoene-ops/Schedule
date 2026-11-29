@@ -191,7 +191,7 @@ function practiceVocabularyPool(){
  const original=activeWords(),list=VOCAB[current];
  const order=(key,l)=>Number(l.number??key)||0;
  const related=topicKey?[...(TOPIC_REVIEW[topicKey]||[]).flatMap(k=>TOPICS[k]?.words||[]),...(VOCAB['u1-1']?.words||[])]:Object.entries(VOCAB).filter(([key,l])=>key!==current&&!l.assessmentOnly&&(l.unit<list.unit||(l.unit===list.unit&&order(key,l)<order(current,list)))).flatMap(([,l])=>l.words);
- const seen=new Set();return [...original,...related].filter(w=>{const key=String(w[0]).toLowerCase()+'|'+String(w[1]).toLowerCase();if(seen.has(key))return false;seen.add(key);return true});
+ const seen=new Set(),unique=words=>words.filter(w=>{const key=String(w[0]).toLowerCase()+'|'+String(w[1]).toLowerCase();if(seen.has(key))return false;seen.add(key);return true});const pool=unique([...original,...related]);if(pool.length<15)pool.push(...unique(VOCAB['u1-1']?.words||[]));return pool;
 }
 function practiceVocabularyRound(kind){
  const original=activeWords(),pool=practiceVocabularyPool();
