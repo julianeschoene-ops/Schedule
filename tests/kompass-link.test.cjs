@@ -424,3 +424,5 @@ test('confirming the test child on the practice summary sends the saved exercise
   assert.equal(submissions[0].p_token,code);
   assert.match(c.document.querySelector().innerHTML,/An KOMPASS übertragen|Übertragung bestätigt/);
 });
+
+test('grammar spelling tolerance does not excuse missing third-person s',()=>{const c=setup(async()=>response({}));assert.equal(vm.runInContext("AnswerCheck.sentence('play','plays').kind",c),'review');assert.equal(vm.runInContext("AnswerCheck.sentence('wathces','watches').kind",c),'spelling');assert.equal(vm.runInContext("AnswerCheck.grammar('WATCHES','watches')",c),true);});
