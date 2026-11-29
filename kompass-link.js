@@ -280,6 +280,8 @@ const PracticeLink = {
           if (e.status >= 400 && e.status < 500) {
             this.message = [401,403,404].includes(e.status) || e.code === 'PGRST202' ? 'Diese Seitenversion kann nicht mehr übertragen. Bitte Seite neu laden und QR-Code / PIN erneut öffnen.' : (e.message || 'Ergebnis abgelehnt. Bitte deine Lehrkraft fragen.');
             if(this.attempt?.id === payload.p_attempt_id) this.attempt.status = 'failed';
+            payload.rejected=true;await this.protectPending(payload,token,this.pin).catch(()=>{});
+            if(generation!==this.generation)break;
             this.persist();
           }
           this.paint(); break;
