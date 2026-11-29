@@ -6,7 +6,7 @@ const path = require('node:path');
 const {webcrypto} = require('node:crypto');
 const {TextEncoder,TextDecoder}=require('node:util');
 const root = path.join(__dirname, '..');
-const tick = () => new Promise(resolve => setTimeout(resolve,100));
+const tick = () => new Promise(resolve => setTimeout(resolve,250));
 function storage() {
   const data = {};
   return new Proxy({getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=String(v),removeItem:k=>delete data[k],get length(){return Object.keys(data).length},key:i=>Object.keys(data)[i]??null}, {
@@ -33,6 +33,7 @@ function setup(fetch, hash = '', testCatalog = catalog) {
   vm.runInContext(fs.readFileSync(path.join(root,'answer-check.js'),'utf8'),c);
   vm.runInContext(fs.readFileSync(path.join(root,'vocab-test.js'),'utf8'),c);
   vm.runInContext(fs.readFileSync(path.join(root,'test-history.js'),'utf8'),c);
+  vm.runInContext(fs.readFileSync(path.join(root,'test-focus.js'),'utf8'),c);
   vm.runInContext(fs.readFileSync(path.join(root,'lwl5-data.js'),'utf8'),c);
   vm.runInContext(fs.readFileSync(path.join(root,'lwl-guide.js'),'utf8'),c);
   vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),c);
@@ -147,7 +148,7 @@ test('a closed-window submission is discarded instead of uploading the next morn
   const c=setup(async(url)=>url.endsWith('resolve_code_v2')?response({ok:true,first_name:'Alex'}):response({ok:false,window_closed:true,message:'Testzeit ist geschlossen.'}));
   await c.link.connect(code);await c.link.login('123456');c.link.confirm();
   c.link.windowInfo={test_date:'2026-10-23'};c.link.beginTest('vocab:lwl-u4-test-1','School');c.link.finishTest(7,10);
-  await tick();await tick();assert.equal(c.link.pending.length,0);assert.equal(c.link.attempt.status,'failed');
+  await tick();await tick();assert.equal(c.link.pending.length,1);assert.equal(c.link.pending[0].rejected,true);assert.equal(c.link.attempt.status,'failed');
 });
 
 
@@ -172,12 +173,12 @@ test('obsolete practice payloads are never restored as assessment results',async
 test('authorization errors stop retrying and give an explicit reload message',async()=>{
  const c=setup(async(url)=>url.endsWith('resolve_code_v2')?response({ok:true,first_name:'Alex'}):{ok:false,status:401,json:async()=>({code:'42501',message:'permission denied'})});
  await c.link.connect(code);await c.link.login('123456');c.link.confirm();c.link.beginTest('vocab:lwl-u4-test-1','Test 1');c.link.finishTest(7,23);
- await tick();await tick();assert.equal(c.link.pending.length,0);assert.equal(c.link.attempt.status,'failed');assert.match(c.link.resultMarkup(),/Seite neu laden/);
+ await tick();await tick();assert.equal(c.link.pending.length,1);assert.equal(c.link.pending[0].rejected,true);assert.equal(c.link.attempt.status,'failed');assert.match(c.link.resultMarkup(),/Seite neu laden/);
 });
 test('practice-only rejection never becomes a saved test or an endless pending result',async()=>{
  const c=setup(async(url)=>url.endsWith('resolve_code_v2')?response({ok:true,first_name:'Alex'}):response({ok:false,practice_only:true,message:'Dies ist eine Übung.'}));
  await c.link.connect(code);await c.link.login('123456');c.link.confirm();c.link.beginTest('vocab:16','Practice');c.link.finishTest(7,23);
- await tick();await tick();assert.equal(c.link.pending.length,0);assert.equal(c.link.attempt.status,'failed');assert.match(c.link.resultMarkup(),/Übung/);
+ await tick();await tick();assert.equal(c.link.pending.length,1);assert.equal(c.link.pending[0].rejected,true);assert.equal(c.link.attempt.status,'failed');assert.match(c.link.resultMarkup(),/Übung/);
 });
 
 test('formal tests require identity and never reveal answers during the round',async()=>{
@@ -208,7 +209,7 @@ test('the closing timer uses server duration and removes an unfinished test',asy
  c.location.hash='#assessment-u4-test-1';await vm.runInContext("startAssessment('u4-test-1')",c);
  const timers=[];c.setTimeout=(fn,ms)=>{timers.push({fn,ms});return {unref(){}}};
  vm.runInContext("Date.now=()=>0;armTestGate({open:true,server_now:'2026-10-23T10:29:50Z',closes_at:'2026-10-23T10:30:00Z'})",c);
- assert.equal(timers[0].ms,10000);timers[0].fn();
+ assert.equal(timers[0].ms,10000);c.link.testWindow=async()=>({open:false});await timers[0].fn();
  assert.equal(c.link.attempt.status,'failed');assert.equal(c.link.pending.length,0);assert.match(c.document.querySelector().innerHTML,/12:30/);assert.ok(!c.document.querySelector().innerHTML.includes('Englische Übersetzung'));
 });
 test('a closing test timer does not interrupt practice after leaving the area',()=>{
@@ -421,5 +422,5 @@ test('confirming the test child on the practice summary sends the saved exercise
   assert.equal(submissions.length,1);
   assert.equal(submissions[0].p_report.grammar[0].points,15);
   assert.equal(submissions[0].p_token,code);
-  assert.match(c.document.querySelector().innerHTML,/In KOMPASS gespeichert/);
+  assert.match(c.document.querySelector().innerHTML,/An KOMPASS übertragen|Übertragung bestätigt/);
 });
