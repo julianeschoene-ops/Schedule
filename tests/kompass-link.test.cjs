@@ -426,3 +426,5 @@ test('confirming the test child on the practice summary sends the saved exercise
 });
 
 test('grammar spelling tolerance does not excuse missing third-person s',()=>{const c=setup(async()=>response({}));assert.equal(vm.runInContext("AnswerCheck.sentence('play','plays').kind",c),'review');assert.equal(vm.runInContext("AnswerCheck.sentence('wathces','watches').kind",c),'spelling');assert.equal(vm.runInContext("AnswerCheck.grammar('WATCHES','watches')",c),true);});
+
+test('competency marking matrix: spelling, inflection, meaning and case',()=>{const c=setup(async()=>response({}));for(const [given,target,word,sentence] of [['wathces','watches',0,4],['freind','friend',0,4],['play','plays',0,0],['left','right',0,0],['quiet','quite',0,0],['WATCHES','watches',2,4],['','watches',0,0]]){assert.equal(vm.runInContext('AnswerCheck.word('+JSON.stringify(given)+','+JSON.stringify(target)+').points',c),word,given+' vocabulary');assert.equal(vm.runInContext('AnswerCheck.sentence('+JSON.stringify(given)+','+JSON.stringify(target)+').points',c),sentence,given+' grammar');}});
