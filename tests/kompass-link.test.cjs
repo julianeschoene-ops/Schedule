@@ -267,6 +267,8 @@ test('new vocabulary tests receive no answer key and use the server result only'
  const task={...catalog[0],differentiated:true,sample_size:20,question_count:20,kind:'vocabulary'},sent=[];
  const summary={innerHTML:''};const c=setup(async(url,init)=>{
   if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});
+  if(url.endsWith('load_checkpoint'))return response({ok:true,found:false});
+  if(url.endsWith('save_checkpoint'))return response({saved:true,revision:JSON.parse(init.body).p_revision+1});
   if(url.endsWith('start_common_vocab'))return response({ok:true,id:'issued-test',format:'common_depth_v1',test_date:'2026-10-24',target_count:20,max_points:52,items:Array.from({length:23},(_,n)=>({word_id:'word-'+n,item_id:'item-'+n,level:n<15?'G':n<20?'M':'E',prompt:n<15?'die Bushaltestelle':n<20?'A place where people wait for a bus.':'Die Bushaltestelle ist neben dem Park.',kind:n<15?'de-en':n<20?'meaning':'sentence',max_points:n<20?2:4}))});
   sent.push({url,body:JSON.parse(init.body)});return response({saved:true,points:30,max_points:52,needs_review:true,feedback:[],outcome:{level:'G',status:'green',totalScore:{points:30,max:52},attainmentScore:{points:30,max:30,percent:100},byLevel:{G:{points:30,max:30},M:{points:0,max:10},E:{points:0,max:12}}}});
  },'',[task]);
