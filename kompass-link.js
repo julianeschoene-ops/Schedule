@@ -50,6 +50,14 @@ const PracticeLink = {
     const recovered=await this.recoverPending(token,pin);
     const merged=new Map([...legacy,...recovered].filter(p=>p?.p_token===token).map(p=>[p.p_attempt_id,p]));
     for(const p of legacy.filter(p=>p?.p_token===token))await this.protectPending(p,token,pin);
+    // Results refused only because an older page used a closed submission route (December 2026)
+    // are sent once more after the next sign-in. A refusal by the test itself (closed window,
+    // practice only) is not retried again.
+    for(const p of merged.values()){
+      if(p.rejected&&!p.retriedAfterRouteFix&&(p.rejectedReason==='route'||!p.rejectedReason)){
+        delete p.rejected;p.retriedAfterRouteFix=true;await this.protectPending(p,token,pin);
+      }
+    }
     return [...merged.values()];
   },
   outboxWrites:new Map(),
@@ -254,12 +262,14 @@ const PracticeLink = {
           if(generation!==this.generation)break;
           if(payload.rejected)continue;
           const {interruptions,rejected,...submission}=payload;
-          const hasInterruptions=interruptions?.count>0;
-          const r = payload.protocol==='vocab_lnw'?await this.rpc(hasInterruptions?'kompass_english_submit_vocab_v2':'kompass_english_submit_vocab',{p_token:payload.p_token,p_pin:this.pin,p_attempt_id:payload.p_attempt_id,p_answers:payload.p_answers,...(hasInterruptions?{p_interruptions:interruptions.count}:{})}):await this.rpc(hasInterruptions?'kompass_english_submit_result_v4':'kompass_english_submit_result_v3', {...submission,p_pin:this.pin,...(hasInterruptions?{p_interruptions:interruptions.count}:{})});
+          const hasInterruptions=interruptions?.count>0,interruptionCount=Math.max(0,Math.min(1000,Math.floor(Number(interruptions?.count)||0)));
+          // Always the atomic routes: the older ones are closed for browsers (2026-12-05).
+          const {retriedAfterRouteFix,rejectedReason,...fields}=submission;
+          const r = payload.protocol==='vocab_lnw'?await this.rpc('kompass_english_submit_vocab_v2',{p_token:payload.p_token,p_pin:this.pin,p_attempt_id:payload.p_attempt_id,p_answers:payload.p_answers,p_interruptions:interruptionCount}):await this.rpc('kompass_english_submit_result_v4', {...fields,p_pin:this.pin,p_interruptions:interruptionCount});
           if (generation !== this.generation) break;
           if (!r.saved) {
             if (r.window_closed || r.practice_only || r.update_required) {
-              payload.rejected=true;await this.protectPending(payload,token,this.pin).catch(()=>{});
+              payload.rejected=true;payload.rejectedReason='test';await this.protectPending(payload,token,this.pin).catch(()=>{});
 
               if (this.attempt?.id === payload.p_attempt_id) { this.attempt.status = 'failed'; this.message = r.message; }
               this.persist(); this.paint(); continue;
@@ -278,9 +288,10 @@ const PracticeLink = {
         } catch (e) {
           if (generation !== this.generation) break;
           if (e.status >= 400 && e.status < 500) {
-            this.message = [401,403,404].includes(e.status) || e.code === 'PGRST202' ? 'Diese Seitenversion kann nicht mehr übertragen. Bitte Seite neu laden und QR-Code / PIN erneut öffnen.' : (e.message || 'Ergebnis abgelehnt. Bitte deine Lehrkraft fragen.');
+            const routeRefused=[401,403,404].includes(e.status) || e.code === 'PGRST202';
+            this.message = routeRefused ? 'Diese Seitenversion kann nicht mehr übertragen. Bitte Seite neu laden und QR-Code / PIN erneut öffnen.' : (e.message || 'Ergebnis abgelehnt. Bitte deine Lehrkraft fragen.');
             if(this.attempt?.id === payload.p_attempt_id) this.attempt.status = 'failed';
-            payload.rejected=true;await this.protectPending(payload,token,this.pin).catch(()=>{});
+            payload.rejected=true;payload.rejectedReason=routeRefused?'route':'other';await this.protectPending(payload,token,this.pin).catch(()=>{});
             if(generation!==this.generation)break;
             this.persist();
           }

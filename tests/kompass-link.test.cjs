@@ -274,7 +274,7 @@ test('new vocabulary tests receive no answer key and use the server result only'
  await authenticate(c);await vm.runInContext("startAssessment('u4-test-1')",c);
  assert.equal(vm.runInContext('deck.length',c),23);assert.equal(vm.runInContext("deck.some(q=>'accepted' in q)",c),false);
  vm.runInContext("AnswerCheck.word=()=>{throw new Error('Test must be marked on server')};for(let n=0;n<23;n++)VocabTest.answer(false)",c);
- for(let n=0;n<20&&c.link.attempt.status!=='saved';n++)await tick();assert.equal(sent.length,1);assert.ok(sent[0].url.endsWith('submit_vocab'));
+ for(let n=0;n<20&&c.link.attempt.status!=='saved';n++)await tick();assert.equal(sent.length,1);assert.ok(sent[0].url.endsWith('submit_vocab_v2'));assert.equal(sent[0].body.p_interruptions,0);
  assert.equal(sent[0].body.p_answers.length,23);assert.equal(sent[0].body.p_answers[0].points,undefined);assert.equal(sent[0].body.p_points,undefined);
  assert.equal(c.link.attempt.status,'saved');assert.match(summary.innerHTML,/30\/52/);assert.match(summary.innerHTML,/Niveau G/);assert.match(summary.innerHTML,/Erreicht/);assert.match(summary.innerHTML,/vorläufig/);
 });
@@ -430,3 +430,21 @@ test('grammar spelling tolerance does not excuse missing third-person s',()=>{co
 test('competency marking matrix: spelling, inflection, meaning and case',()=>{const c=setup(async()=>response({}));for(const [given,target,word,sentence] of [['wathces','watches',0,4],['freind','friend',0,4],['play','plays',0,0],['left','right',0,0],['quiet','quite',0,0],['WATCHES','watches',2,4],['','watches',0,0]]){assert.equal(vm.runInContext('AnswerCheck.word('+JSON.stringify(given)+','+JSON.stringify(target)+').points',c),word,given+' vocabulary');assert.equal(vm.runInContext('AnswerCheck.sentence('+JSON.stringify(given)+','+JSON.stringify(target)+').points',c),sentence,given+' grammar');}});
 
  test('session cleanup preserves encrypted drafts and outbox but removes ordinary pupil data',()=>{const c=setup(async()=>response({}));const keys=['ep-outbox-v1:hash:id','ep-draft-v1:hash:task','ep-reading-draft-v1:hash:task'];for(const k of keys)c.localStorage.setItem(k,'encrypted-envelope');c.localStorage.setItem('ep-journal','private');c.localStorage.setItem('ep-game','private');vm.runInContext('clearPracticeData()',c);for(const k of keys)assert.equal(c.localStorage.getItem(k),'encrypted-envelope');assert.equal(c.localStorage.getItem('ep-journal'),null);assert.equal(c.localStorage.getItem('ep-game'),null);});
+test('a result refused only by the closed old route is sent once more after the next sign-in',async()=>{
+ let refuse=true;const sent=[];
+ const c=setup(async(url,init)=>{if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});sent.push({url,body:JSON.parse(init.body)});return refuse?{ok:false,status:401,json:async()=>({code:'42501',message:'permission denied'})}:response({saved:true,points:7,max_points:23});});
+ await authenticate(c);c.link.beginTest('vocab:lwl-u4-test-1','Test 1');c.link.finishTest(7,23);
+ await tick();await tick();assert.equal(c.link.pending[0].rejected,true);assert.equal(c.link.pending[0].rejectedReason,'route');
+ assert.ok(sent.every(s=>/submit_(?:vocab_v2|result_v4)$/.test(s.url)));assert.ok(sent.every(s=>s.body.p_interruptions===0));
+ refuse=false;sent.length=0;c.link.reset();await authenticate(c);
+ for(let n=0;n<20&&c.link.pending.length;n++)await tick();
+ assert.equal(sent.length,1);assert.equal(sent[0].body.retriedAfterRouteFix,undefined);assert.equal(sent[0].body.rejectedReason,undefined);assert.equal(c.link.pending.length,0);
+});
+test('a result refused by the test itself is not sent again after the next sign-in',async()=>{
+ let calls=0;
+ const c=setup(async(url)=>{if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});calls++;return response({ok:false,window_closed:true,message:'Testzeit ist geschlossen.'});});
+ await authenticate(c);c.link.windowInfo={test_date:'2026-10-23'};c.link.beginTest('vocab:lwl-u4-test-1','Test 1');c.link.finishTest(7,23);
+ await tick();await tick();assert.equal(c.link.pending[0].rejectedReason,'test');assert.equal(calls,1);
+ c.link.reset();await authenticate(c);await tick();await tick();
+ assert.equal(calls,1);
+});
