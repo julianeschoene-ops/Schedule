@@ -46,6 +46,8 @@ const PracticeLink = {
     return out;
   },
   async forgetPending(token,id){localStorage.removeItem(await this.outboxPrefix(token)+id);},
+  // a result that arrived through TicketBox (background resend): drop it from this page's queue
+  forgetLocal(id){const keep=p=>p?.p_attempt_id!==id;const before=this.pending.length;this.pending=this.pending.filter(keep);this.waitingPending=(this.waitingPending||[]).filter(keep);this.restoredPending=(this.restoredPending||[]).filter(keep);if(this.attempt?.id===id&&this.attempt.status!=='started')this.attempt.status='saved';if(before!==this.pending.length)this.persist();this.paint();},
   async restoreOwnPending(token,pin,legacy){
     const recovered=await this.recoverPending(token,pin);
     const merged=new Map([...legacy,...recovered].filter(p=>p?.p_token===token).map(p=>[p.p_attempt_id,p]));
@@ -63,6 +65,7 @@ const PracticeLink = {
   outboxWrites:new Map(),
   async queueFinished(payload){
     const token=this.token,pin=this.pin,generation=this.generation;
+    TicketBox.attach(payload);
     this.pending.push(payload);
     this.persist();
     const write=this.protectPending(payload,token,pin);this.outboxWrites.set(payload.p_attempt_id,write);
@@ -222,6 +225,7 @@ const PracticeLink = {
     }
     if (!this.active && !confirm('Du übst ohne persönlichen Code. Dieser Test wird nicht an deine Lehrkraft übertragen. Trotzdem starten?')) return false;
     this.attempt = {id:crypto.randomUUID(),token:this.active ? this.token : null,taskKey,topic,testDate:this.windowInfo?.test_date,status:'started'};
+    if(this.active)void TicketBox.arm(this.attempt,this.token,this.pin);
     if(typeof TestFocus!=='undefined')TestFocus.start(this.attempt.id);
     return true;
   },
@@ -271,7 +275,7 @@ const PracticeLink = {
           if (generation !== this.generation) break;
           if (!r.saved) {
             if (r.window_closed || r.practice_only || r.update_required) {
-              payload.rejected=true;payload.rejectedReason='test';await this.protectPending(payload,token,this.pin).catch(()=>{});
+              payload.rejected=true;payload.rejectedReason='test';TicketBox.forget(payload.p_attempt_id);await this.protectPending(payload,token,this.pin).catch(()=>{});
 
               if (this.attempt?.id === payload.p_attempt_id) { this.attempt.status = 'failed'; this.message = r.message; }
               this.persist(); this.paint(); continue;
@@ -282,7 +286,7 @@ const PracticeLink = {
 
           if(payload.protocol==='vocab_lnw'&&typeof VocabTest!=='undefined'){try{await VocabTest.forgetDraft(token,payload.p_task_key,payload.p_attempt_id)}catch(e){console.warn('Draft cleanup pending')}}
           if(payload.protocol!=='vocab_lnw'&&typeof ReadingDraft!=='undefined'){try{await ReadingDraft.forget(token,payload.p_task_key,payload.p_attempt_id)}catch(e){console.warn('Reading draft cleanup pending')}}
-          await this.forgetPending(token,payload.p_attempt_id);
+          await this.forgetPending(token,payload.p_attempt_id);TicketBox.forget(payload.p_attempt_id);
           if(generation!==this.generation)break;
           this.pending = this.pending.filter(p => p.p_attempt_id !== payload.p_attempt_id);
           if (this.attempt?.id === payload.p_attempt_id){this.attempt.status = 'saved';if(r.needs_review!==undefined)this.attempt.needsReview=r.needs_review;if(payload.protocol==='vocab_lnw'||hasInterruptions)this.attempt.outcome=r;}
@@ -307,6 +311,54 @@ const PracticeLink = {
     return !this.pending.length || confirm('Es warten noch Testergebnisse auf die Übertragung. Bitte möglichst erst übertragen. Bei erfolgreicher Gerätesicherung können sie nach deiner nächsten Anmeldung erneut gesendet werden. Trotzdem beenden?');
   }
 };
+
+/* Background resend WITHOUT signing in again (2026-12-11).
+   At test start the server hands out a key for exactly this one test. When the test is finished the
+   answers are kept next to the key (no name, no code). Whenever English Practice is open on this iPad,
+   tests that did not arrive are sent again with the key; the server applies all usual rules
+   (marking, test day, teacher's recovery grant). The key expires after 14 days. */
+const TicketBox={
+ prefix:'ep-ticket-v1:',busy:false,
+ key(id){return this.prefix+id},
+ read(id){try{return JSON.parse(localStorage.getItem(this.key(id))||'null')}catch(_){return null}},
+ write(id,v){try{localStorage.setItem(this.key(id),JSON.stringify(v))}catch(_){}},
+ forget(id){try{localStorage.removeItem(this.key(id))}catch(_){}},
+ // saved: the key, the locked copy for the child and the in-memory queue entry are no longer needed
+ done(id){this.forget(id);try{const names=[];for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(k&&k.startsWith('ep-outbox-v1:')&&k.endsWith(':'+id))names.push(k)}names.forEach(k=>localStorage.removeItem(k))}catch(_){}if(typeof PracticeLink!=='undefined')PracticeLink.forgetLocal(id)},
+ async arm(a,token,pin){
+  if(!a?.id||!token||!pin||!/^(?:vocab|assessment):lwl-/.test(a.taskKey||''))return; // tests only, not practice rounds
+  try{const r=await PracticeLink.rpc('kompass_english_arm_ticket',{p_token:token,p_pin:pin,p_attempt_id:a.id});
+   if(!r?.ok||!/^[a-f0-9]{64}$/.test(r.ticket||''))return;
+   this.write(a.id,{...(this.read(a.id)||{}),ticket:r.ticket,expires_at:r.expires_at,armed_at:Date.now()});
+   const queued=PracticeLink.pending.find(p=>p.p_attempt_id===a.id);if(queued)this.attach(queued);
+  }catch(_){/* no key: the result still goes the usual way */}
+ },
+ attach(payload){
+  const e=this.read(payload?.p_attempt_id);if(!e?.ticket)return;
+  const {p_token,p_pin,rejected,rejectedReason,retriedAfterRouteFix,interruptions,...rest}=payload;
+  rest.p_interruptions=Math.max(0,Math.min(1000,Math.floor(Number(interruptions?.count)||0)));
+  this.write(payload.p_attempt_id,{...e,payload:rest});
+ },
+ async run(){
+  if(this.busy)return;this.busy=true;
+  try{
+   const ids=[];for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(k&&k.startsWith(this.prefix))ids.push(k.slice(this.prefix.length))}
+   for(const id of ids){
+    const e=this.read(id);
+    if(!e?.ticket){this.forget(id);continue}
+    if((e.expires_at&&Date.parse(e.expires_at)<Date.now())||(!e.payload&&Date.now()-Number(e.armed_at||0)>864e5)){this.forget(id);continue}
+    if(!e.payload)continue; // test not finished yet
+    if(PracticeLink.attempt?.id===id&&PracticeLink.attempt.status==='started')continue;
+    let r;try{r=await PracticeLink.rpc('kompass_english_submit_with_ticket',{p_attempt_id:id,p_ticket:e.ticket,p_payload:e.payload})}catch(_){break} // offline: later
+    if(r?.saved){this.done(id);continue}
+    if(r?.unknown||r?.expired||r?.refused||r?.practice_only||r?.update_required)this.forget(id);
+    // other day / window closed: keep; a teacher's recovery grant lets it through on a later try
+   }
+  }finally{this.busy=false}
+ },
+ start(){setTimeout(()=>this.run(),4000);setInterval(()=>this.run(),120000);addEventListener('online',()=>this.run())}
+};
+if(typeof document!=='undefined'&&document.readyState)TicketBox.start();
 PracticeLink.capture();
 document.addEventListener('click', () => PracticeLink.touch(), {passive:true});
 document.addEventListener('keydown', () => PracticeLink.touch(), {passive:true});

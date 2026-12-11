@@ -21,7 +21,7 @@ function setup(fetch, hash = '', testCatalog = catalog) {
     location:{hash,pathname:'/Schedule/',search:''},
     history:{replaceState(_a,_b,url){c.location.hash='';c.lastUrl=url;}},
     document:{querySelector:()=>app,getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},
-    sessionStorage:storage(),localStorage:storage(),fetch:(url,init)=>(/kompass_english_(?:test_window|access_window)$/.test(url))?Promise.resolve(response({open:true,test_date:'2026-10-23'})):url.endsWith('kompass_english_test_catalog')?Promise.resolve(response({ok:true,open:true,tests:testCatalog})):url.endsWith('kompass_english_practice_progress')?Promise.resolve(response({ok:true,stars:0})):fetch(url,init),
+    sessionStorage:storage(),localStorage:storage(),fetch:(url,init)=>(/kompass_english_(?:test_window|access_window)$/.test(url))?Promise.resolve(response({open:true,test_date:'2026-10-23'})):url.endsWith('kompass_english_test_catalog')?Promise.resolve(response({ok:true,open:true,tests:testCatalog})):url.endsWith('kompass_english_practice_progress')?Promise.resolve(response({ok:true,stars:0})):(url.endsWith('kompass_english_arm_ticket')&&!c.ticketFetch)?Promise.resolve(response({ok:false})):fetch(url,init),
     setInterval(){},setTimeout,clearTimeout,confirm:()=>true,alert(){},prompt:()=>null,
     addEventListener(){},
     VOCAB:{'16':{unit:4,number:16,title:'shop – now',words:Array.from({length:23},(_,n)=>['word'+n,'Wort'+n])},'17':{unit:4,number:17,title:'way – by (bike)',words:Array.from({length:50},(_,n)=>['word'+n,'Wort'+n])},u1:{unit:1,number:1,title:'School',words:Array.from({length:10},(_,n)=>['word'+n,'Wort'+n])}}
@@ -456,4 +456,33 @@ test('reading and listening checks send the answers per question (v5); results w
  assert.ok(calls[0].url.endsWith('submit_result_v5'));assert.deepEqual(calls[0].body.p_feedback,fb);assert.equal(calls[0].body.p_points,1);assert.equal(c.link.attempt.status,'saved');
  c.link.beginTest('assessment:lwl-u4-reading','Reading');c.link.finishTest(1,2);await tick();await tick();await c.link.flush();
  assert.ok(calls[1].url.endsWith('submit_result_v4'));assert.equal(calls[1].body.p_feedback,undefined);
+});
+
+test('background resend: a finished test arrives later without signing in, with the key of that one test',async()=>{
+ const calls=[];let online=false;const ticket='a'.repeat(64);
+ const c=setup(async(url,init)=>{const body=JSON.parse(init.body);if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});calls.push({url,body});
+  if(url.endsWith('arm_ticket'))return response({ok:true,ticket,expires_at:new Date(Date.now()+864e5).toISOString()});
+  if(!online)throw new TypeError('offline');return response({saved:true})});
+ c.ticketFetch=true;await authenticate(c);
+ c.link.beginTest('assessment:lwl-u4-reading','Reading');await tick();
+ const id=c.link.attempt.id;assert.equal(JSON.parse(c.localStorage.getItem('ep-ticket-v1:'+id)).ticket,ticket,'key stored at test start');
+ c.link.finishTest(1,2,[{prompt:'Q',given:'A',example:'A',kind:'correct',points:1},{prompt:'R',given:'',example:'B',kind:'incorrect',points:0}]);await tick();await tick();
+ assert.equal(c.link.pending.length,1,'offline: result waits');
+ const stored=JSON.parse(c.localStorage.getItem('ep-ticket-v1:'+id));assert.equal(stored.payload.p_points,1);assert.equal(stored.payload.p_token,undefined,'no code next to the answers');assert.equal(stored.payload.p_pin,undefined);
+ // the child leaves; the next child signs out everything -> only the key and the locked copy stay
+ vm.runInContext('clearPracticeData()',c);c.link.reset();assert.ok(c.localStorage.getItem('ep-ticket-v1:'+id),'key survives the session cleanup');
+ online=true;await vm.runInContext('TicketBox.run()',c);
+ const sent=calls.filter(x=>x.url.endsWith('submit_with_ticket'));assert.equal(sent.length,1);assert.equal(sent[0].body.p_ticket,ticket);assert.equal(sent[0].body.p_attempt_id,id);assert.equal(sent[0].body.p_payload.p_feedback.length,2);
+ assert.equal(c.localStorage.getItem('ep-ticket-v1:'+id),null,'key removed after saving');
+ assert.ok(!Object.keys(c.localStorage).some(k=>k.startsWith('ep-outbox-v1:')&&k.endsWith(':'+id)),'locked copy removed too');
+});
+test('background resend keeps a test refused for the day, drops one refused by the test itself',async()=>{
+ const ticket='b'.repeat(64);const c=setup(async()=>response({}));
+ const put=(id,extra)=>c.localStorage.setItem('ep-ticket-v1:'+id,JSON.stringify({ticket,expires_at:new Date(Date.now()+864e5).toISOString(),armed_at:Date.now(),payload:{p_attempt_id:id},...extra}));
+ put('11111111-1111-4111-8111-111111111111');put('22222222-2222-4222-8222-222222222222');put('33333333-3333-4333-8333-333333333333',{expires_at:new Date(Date.now()-1000).toISOString()});
+ c.fetch=async(url,init)=>{const b=JSON.parse(init.body);return response(b.p_attempt_id.startsWith('1')?{ok:false,window_closed:true}:{ok:false,practice_only:true})};
+ await vm.runInContext('TicketBox.run()',c);
+ assert.ok(c.localStorage.getItem('ep-ticket-v1:11111111-1111-4111-8111-111111111111'),'other day: kept for a recovery grant');
+ assert.equal(c.localStorage.getItem('ep-ticket-v1:22222222-2222-4222-8222-222222222222'),null);
+ assert.equal(c.localStorage.getItem('ep-ticket-v1:33333333-3333-4333-8333-333333333333'),null,'expired key removed');
 });
