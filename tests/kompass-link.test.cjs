@@ -448,3 +448,12 @@ test('a result refused by the test itself is not sent again after the next sign-
  c.link.reset();await authenticate(c);await tick();await tick();
  assert.equal(calls,1);
 });
+
+test('reading and listening checks send the answers per question (v5); results without answers keep v4',async()=>{
+ const calls=[];const c=setup(async(url,init)=>{const body=JSON.parse(init.body);if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});calls.push({url,body});return response({saved:true})});await authenticate(c);
+ const fb=[{prompt:'Where is Tom?',given:'At school',example:'At school',kind:'correct',points:1},{prompt:'Why?',given:'',example:'He is ill',kind:'incorrect',points:0}];
+ c.link.beginTest('assessment:lwl-u4-reading','Reading');c.link.finishTest(1,2,fb);await tick();await tick();await c.link.flush();
+ assert.ok(calls[0].url.endsWith('submit_result_v5'));assert.deepEqual(calls[0].body.p_feedback,fb);assert.equal(calls[0].body.p_points,1);assert.equal(c.link.attempt.status,'saved');
+ c.link.beginTest('assessment:lwl-u4-reading','Reading');c.link.finishTest(1,2);await tick();await tick();await c.link.flush();
+ assert.ok(calls[1].url.endsWith('submit_result_v4'));assert.equal(calls[1].body.p_feedback,undefined);
+});

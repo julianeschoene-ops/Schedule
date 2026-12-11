@@ -225,14 +225,14 @@ const PracticeLink = {
     if(typeof TestFocus!=='undefined')TestFocus.start(this.attempt.id);
     return true;
   },
-  finishTest(points, max) {
+  finishTest(points, max, feedback) {
     const a = this.attempt;
     if (!a || a.status !== 'started') return;
     this.touch();
     if (this.attempt !== a) return;
     if (!a.token || !this.active || a.token !== this.token) { a.status = 'guest'; return; }
     a.status = 'pending';
-    void this.queueFinished({p_token:a.token,p_attempt_id:a.id,p_task_key:a.taskKey,p_topic:a.topic,p_points:points,p_max_points:max,p_test_date:a.testDate,interruptions:typeof TestFocus!=='undefined'?TestFocus.snapshot():{count:0}});
+    void this.queueFinished({p_token:a.token,p_attempt_id:a.id,p_task_key:a.taskKey,p_topic:a.topic,p_points:points,p_max_points:max,p_test_date:a.testDate,...(Array.isArray(feedback)&&feedback.length?{p_feedback:feedback}:{}),interruptions:typeof TestFocus!=='undefined'?TestFocus.snapshot():{count:0}});
     if(typeof TestFocus!=='undefined')TestFocus.stop();
     this.paint();
   },
@@ -265,7 +265,9 @@ const PracticeLink = {
           const hasInterruptions=interruptions?.count>0,interruptionCount=Math.max(0,Math.min(1000,Math.floor(Number(interruptions?.count)||0)));
           // Always the atomic routes: the older ones are closed for browsers (2026-12-05).
           const {retriedAfterRouteFix,rejectedReason,...fields}=submission;
-          const r = payload.protocol==='vocab_lnw'?await this.rpc('kompass_english_submit_vocab_v2',{p_token:payload.p_token,p_pin:this.pin,p_attempt_id:payload.p_attempt_id,p_answers:payload.p_answers,p_interruptions:interruptionCount}):await this.rpc('kompass_english_submit_result_v4', {...fields,p_pin:this.pin,p_interruptions:interruptionCount});
+          const r = payload.protocol==='vocab_lnw'?await this.rpc('kompass_english_submit_vocab_v2',{p_token:payload.p_token,p_pin:this.pin,p_attempt_id:payload.p_attempt_id,p_answers:payload.p_answers,p_interruptions:interruptionCount}):await (()=>{const {p_feedback,...plain}=fields;
+            // Reading/listening with answers: v5 (2026-12-11). Without answers (older queued results): v4, still open.
+            return Array.isArray(p_feedback)&&p_feedback.length?this.rpc('kompass_english_submit_result_v5',{...plain,p_pin:this.pin,p_interruptions:interruptionCount,p_feedback}):this.rpc('kompass_english_submit_result_v4',{...plain,p_pin:this.pin,p_interruptions:interruptionCount});})();
           if (generation !== this.generation) break;
           if (!r.saved) {
             if (r.window_closed || r.practice_only || r.update_required) {
