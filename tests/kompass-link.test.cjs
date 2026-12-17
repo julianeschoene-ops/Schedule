@@ -486,3 +486,35 @@ test('background resend keeps a test refused for the day, drops one refused by t
  assert.equal(c.localStorage.getItem('ep-ticket-v1:22222222-2222-4222-8222-222222222222'),null);
  assert.equal(c.localStorage.getItem('ep-ticket-v1:33333333-3333-4333-8333-333333333333'),null,'expired key removed');
 });
+
+test('stars are not counted again at every new login on the same iPad',async()=>{
+ let server=100;
+ const c=setup(async(url)=>url.endsWith('kompass_english_login')?response({ok:true,first_name:'Testkind',token:code,pin:'123456'}):response({ok:true}));
+ const base=c.fetch;c.fetch=(url,init)=>url.endsWith('kompass_english_practice_progress')?Promise.resolve(response({ok:true,stars:server})):base(url,init);
+ vm.runInContext(fs.readFileSync(path.join(root,'practice-journal.js'),'utf8'),c);
+ const login=async()=>{await c.link.signIn('0967','octopus');c.link.confirm();await tick();};
+ await login();assert.equal(vm.runInContext('game().stars',c),100);
+ vm.runInContext('reward(30)',c);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),3);
+ for(let n=0;n<3;n++){c.link.reset();assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),3);await login();}
+ assert.equal(vm.runInContext('game().stars',c),103);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),3);
+ server=250;c.link.reset();await login();
+ assert.equal(vm.runInContext('game().stars',c),253,'another pupil keeps only the unsent stars of this round');
+});
+
+test('an iPad with already inflated stars is set back to the KOMPASS total at login',async()=>{
+ const c=setup(async(url)=>url.endsWith('kompass_english_login')?response({ok:true,first_name:'Testkind',token:code,pin:'123456'}):response({ok:true}));
+ const base=c.fetch;c.fetch=(url,init)=>url.endsWith('kompass_english_practice_progress')?Promise.resolve(response({ok:true,stars:1382})):base(url,init);
+ vm.runInContext(fs.readFileSync(path.join(root,'practice-journal.js'),'utf8'),c);
+ c.localStorage.setItem('ep-game',JSON.stringify({stars:104028,streak:0,best:4,correct:9}));
+ await c.link.signIn('0967','octopus');c.link.confirm();await tick();
+ assert.equal(vm.runInContext('game().stars',c),1382);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),0);
+});
+
+test('stars earned before signing in are kept and sent once',async()=>{
+ const c=setup(async(url)=>url.endsWith('kompass_english_login')?response({ok:true,first_name:'Testkind',token:code,pin:'123456'}):response({ok:true}));
+ const base=c.fetch;c.fetch=(url,init)=>url.endsWith('kompass_english_practice_progress')?Promise.resolve(response({ok:true,stars:50})):base(url,init);
+ vm.runInContext(fs.readFileSync(path.join(root,'practice-journal.js'),'utf8'),c);
+ vm.runInContext('reward(30);reward(5)',c);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),4);
+ await c.link.signIn('0967','octopus');c.link.confirm();await tick();
+ assert.equal(vm.runInContext('game().stars',c),54);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),4);
+});
