@@ -78,7 +78,7 @@ const GrammarChoice={
  take(btn){btn.disabled=true;this.chosen.push(btn.textContent);document.getElementById('gc-line').textContent=this.chosen.join(' ')+' …';if(this.chosen.length===this.chunks(deck[i]).length){document.getElementById('gc-line').textContent=this.chosen.join(' ')+'.';document.getElementById('gc-check').disabled=false}},
  result(ok,t){
   if(ok){score++;reward(10)}else miss();
-  document.querySelector('#feedback').innerHTML=`<div class="answer">${ok?'✓ Richtig! +1 Stern':'Noch nicht richtig.'}</div>${ok?'':`<div class="small">${t.hint?`<b>Tipp:</b> ${esc(t.hint)}<br>`:''}Richtige Lösung: <b>${esc(t.a)}</b></div>`}`;
+  document.querySelector('#feedback').innerHTML=`<div class="answer${ok?'':' no'}">${ok?'✓ Richtig! +1 Stern':'Noch nicht richtig.'}</div>${ok?'':`<div class="small">${t.hint?`<b>Tipp:</b> ${esc(t.hint)}<br>`:''}Richtige Lösung: <b>${esc(t.a)}</b></div>`}`;
   document.querySelector('.controls').innerHTML='<button class="btn" onclick="GrammarChoice.next()">Next</button>';
  },
  check(btn){

@@ -535,12 +535,12 @@ test('levels keep growing with the stars and never end',()=>{
 test('directions map: every gap has its answer among the choices and routes stay on the streets',()=>{
  const c=setup(async()=>response({}));
  vm.runInContext(fs.readFileSync(path.join(root,'directions-map.js'),'utf8')+'\nglobalThis.tm=TownMap;',c);
- const tm=c.tm;assert.equal(tm.routes.length,3);
+ const tm=c.tm;assert.equal(tm.routes.length,6);
  for(const r of tm.routes){
   for(const g of r.parts.filter(p=>typeof p!=='string'))assert.ok(g.o.includes(g.a),r.id+': '+g.a);
   assert.ok(tm.place(r.from)&&tm.place(r.to),r.id);
   for(const [x,y] of r.path)assert.ok([90,250,410].includes(x)||[80,200,320].includes(y),r.id+' leaves the streets at '+x+','+y);
-  assert.match(tm.text(r),/^Go /);
+  assert.match(tm.text(r),/^(Go|Walk) /);
  }
 });
 
@@ -558,4 +558,13 @@ test('grammar tap mode: every task offers exactly one right answer, word cards f
  }
  assert.ok(total>500);
  const neg=c.G.simple_past_negative;if(neg)for(const t of neg.tasks)if(!c.GC.isOrder(t))assert.match(t.q,/___/,t.q);
+});
+
+test('picture quiz: every round has 4 different choices from one topic and the right answer among them',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'picture-quiz.js'),'utf8')+'\nglobalThis.pq=PictureQuiz;',c);
+ const pq=c.pq,all=pq.all();assert.ok(all.length>=100);
+ assert.equal(new Set(all.map(x=>x.en.toLowerCase())).size,all.length,'no word twice');
+ assert.equal(new Set(all.map(x=>x.pic)).size,all.length,'no picture twice');
+ for(const item of all){const o=pq.options(item);assert.equal(o.length,4,item.en);assert.equal(new Set(o.map(x=>x.en)).size,4);assert.ok(o.some(x=>x.en===item.en));assert.ok(o.every(x=>x.g===item.g))}
 });

@@ -22,7 +22,13 @@ const TownMap={
   {id:'market-pool',from:'market',to:'pool',path:[[410,26],[410,200],[250,200],[250,362]],parts:[
    'Go ',{a:'straight on',o:['straight on','left','right']},'. Turn ',{a:'right',o:['left','right']},' at the ',{a:'bank',o:['bank','church','school']},'. Go past the ',{a:'café',o:['café','station','cinema']},'. Turn ',{a:'left',o:['left','right']},' at the ',{a:'traffic lights',o:['traffic lights','museum','market']},'. The swimming pool is on your ',{a:'right',o:['left','right']},'.']},
   {id:'station-library',from:'station',to:'library',path:[[104,80],[250,80],[250,262]],parts:[
-   'Go ',{a:'straight on',o:['straight on','left','right']},'. Turn ',{a:'right',o:['left','right']},' at the ',{a:'cinema',o:['cinema','bank','park']},'. Go ',{a:'past',o:['past','into','under']},' the ',{a:'museum',o:['museum','school','market']},'. Go straight on at the ',{a:'traffic lights',o:['traffic lights','church','café']},'. The library is on your ',{a:'left',o:['left','right']},'.']}
+   'Go ',{a:'straight on',o:['straight on','left','right']},'. Turn ',{a:'right',o:['left','right']},' at the ',{a:'cinema',o:['cinema','bank','park']},'. Go ',{a:'past',o:['past','into','under']},' the ',{a:'museum',o:['museum','school','market']},'. Go straight on at the ',{a:'traffic lights',o:['traffic lights','church','café']},'. The library is on your ',{a:'left',o:['left','right']},'.']},
+  {id:'library-market',from:'library',to:'market',path:[[250,262],[250,80],[450,80]],parts:[
+   'Go ',{a:'straight on',o:['straight on','left','right']},' past the ',{a:'traffic lights',o:['traffic lights','school','bank']},'. Turn ',{a:'right',o:['left','right']},' at the ',{a:'cinema',o:['cinema','church','pool']},'. Go past the cinema. The market is on your ',{a:'left',o:['left','right']},'.']},
+  {id:'pool-church',from:'pool',to:'church',path:[[160,320],[90,320],[90,160]],parts:[
+   'Walk along the street to the ',{a:'school',o:['school','bank','cinema']},'. Turn ',{a:'right',o:['left','right']},' at the school. Go ',{a:'past',o:['past','into','under']},' the ',{a:'park',o:['park','market','museum']},'. The church is on your ',{a:'left',o:['left','right']},'.']},
+  {id:'cafe-station',from:'cafe',to:'station',path:[[367,200],[250,200],[250,50]],parts:[
+   'Go to the ',{a:'traffic lights',o:['traffic lights','church','pool']},'. Turn ',{a:'right',o:['left','right']},'. Go ',{a:'past',o:['past','into','under']},' the ',{a:'museum',o:['museum','school','park']},'. The station is on your ',{a:'left',o:['left','right']},' and the cinema is on your right.']}
  ],
  route:null,mode:'fill',awarded:false,
  place(id){return this.places.find(p=>p.id===id)},
