@@ -614,3 +614,18 @@ test('new Lernnachweise (17.12.2026) pass the page check and show their own area
   for(const q of t.questions){assert.equal(new Set(q.options).size,q.options.length,q.q)}}
  const keys=new Set(tests.map(t=>t.competency_id));assert.equal(keys.size,tests.length,'one test per competency');
 });
+test('listening lab: every task can be solved by listening and has one right answer',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'listening-lab.js'),'utf8')+';globalThis.LL=LISTENING_LAB;globalThis.Lab=ListeningLab;',c);
+ for(const [key,pack] of Object.entries(c.LL)){
+  assert.ok(pack.items.length>=15,key);
+  for(const it of pack.items){
+   assert.ok(it.say&&/[.?!]$/.test(it.say),key+': '+it.say);
+   if(it.o){assert.equal(new Set(it.o).size,it.o.length,it.say);assert.ok(it.o.length>=3,it.say)}
+   if(key==='gaps'){assert.equal(it.o[0],it.gap);assert.ok(new RegExp('\\b'+it.gap+'\\b').test(it.say),it.say);for(const w of it.o.slice(1))assert.ok(!new RegExp('\\b'+w+'\\b','i').test(it.say),it.say)}
+   if(key==='truefalse')assert.equal(typeof it.t,'boolean');
+   if(key==='order')assert.ok(c.Lab.words(it.say).length>=4,it.say);
+  }
+ }
+ const tf=c.LL.truefalse.items;assert.ok(tf.filter(x=>x.t).length>=6&&tf.filter(x=>!x.t).length>=6,'mix of true and false');
+});

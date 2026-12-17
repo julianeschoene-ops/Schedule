@@ -206,3 +206,11 @@ footer{color:#8b8186}
 .wb-gap.ok{border-color:#3a8a6a;background:#e8f5ee}.wb-gap.wrong{border-color:#c0504d;background:#fbeaea}
 .wb-key{padding:1px 8px;border-radius:8px;border:2px solid;font-weight:600}
 .vocab-pic{display:block;font-size:4.2rem;line-height:1.15;margin-bottom:6px}
+/* Listening Lab (17.12.2026) */
+.ll-gap{display:inline-block;min-width:70px;border-bottom:3px solid #c08a2b;color:transparent}
+.ll-pic{font-size:6rem;line-height:1;text-align:center;margin:14px 0}
+.ll-tf{min-width:140px;font-weight:700}
+.ll-line{min-height:58px;border:2px dashed #d8cbbb;border-radius:14px;padding:10px 14px;margin:14px auto;max-width:640px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff}
+.ll-line.ok{border-style:solid;border-color:#36856c;background:#e7f5ee}.ll-line.wrong{border-style:solid;border-color:#bd6868;background:#fbeaea}
+.ll-chip{font-size:1.15rem;padding:6px 12px;border-radius:10px;background:#fdf1e3}
+.ll-word.used{opacity:.35}
