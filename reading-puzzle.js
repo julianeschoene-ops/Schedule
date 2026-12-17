@@ -53,7 +53,7 @@ const ReadingPuzzle={
   const story=this.key==='story';
   const prompt=story?`<h2>${esc(it.title)}</h2>`:`<div class="sp-text" lang="de">🇩🇪 ${esc(it.de)}</div>`;
   const bank=mixed.map(m=>`<button class="${story?'gc-option rp-sentence':'gc-card ll-word'}" data-i="${m.k}" onclick="ReadingPuzzle.place(this)">${esc(m.x)}</button>`).join('');
-  app.innerHTML=nav(`<span>›</span><button onclick="ReadingPuzzle.menu()">Reading puzzles</button><span>›</span><b>${esc(p.title)}</b>`)+`<div class="practice"><div class="status"><span>${this.n+1} / ${this.deck.length}</span><span>✓ ${this.right}</span></div><section class="question"><div class="small">${esc(p.info)} · +1 Stern</div>${prompt}<div class="ll-line${story?' rp-story':''}" id="rp-line" aria-live="polite"></div><div class="gc-options${story?' sp-options':''}" id="rp-bank">${bank}</div><div class="controls"><button class="btn secondary" id="rp-undo" onclick="ReadingPuzzle.undo()">↩ Undo</button><button class="btn" id="rp-check" disabled onclick="ReadingPuzzle.check()">Check</button></div><div id="feedback"></div><div class="controls" id="rp-next"></div></section></div>`;
+  app.innerHTML=nav(`<span>›</span><button onclick="ReadingPuzzle.menu()">Reading puzzles</button><span>›</span><b>${esc(p.title)}</b>`)+`<div class="practice"><div class="status"><span>${this.n+1} / ${this.deck.length}</span><span>✓ ${this.right}</span></div><section class="question"><div class="small">${esc(p.info)} · +1 Stern</div>${prompt}<div class="ll-line${story?' rp-story':''}" id="rp-line" aria-live="polite"></div><div class="gc-options${story?' sp-options':''}" id="rp-bank">${bank}</div><div class="controls rp-tools"><button class="btn secondary" id="rp-undo" onclick="ReadingPuzzle.undo()">↩ Undo</button><button class="btn" id="rp-check" disabled onclick="ReadingPuzzle.check()">Check</button></div><div id="feedback"></div><div class="controls" id="rp-next"></div></section></div>`;
  },
  place(btn){if(this.answered||btn.disabled)return;btn.disabled=true;btn.classList.add('used');this.picked.push(btn);this.paint()},
  undo(){if(this.answered)return;const b=this.picked.pop();if(b){b.disabled=false;b.classList.remove('used')}this.paint()},
@@ -62,11 +62,11 @@ const ReadingPuzzle={
   const t=this.target();if(this.answered||this.picked.length!==t.length)return;this.answered=true;
   // compare the text, not the position: a word that appears twice may be used in either place
   const ok=this.picked.every((b,k)=>t[Number(b.dataset.i)]===t[k]);
-  document.querySelector('#rp-line')?.classList.add(ok?'ok':'wrong');
+  document.querySelector('#rp-line')?.classList.add(ok?'ok':'wrong');document.querySelector('.question')?.classList.add('rp-done');
   document.querySelectorAll('#rp-bank button,#rp-undo,#rp-check').forEach(b=>b.disabled=true);
   if(ok){this.right++;reward(10)}else miss();
   const solution=this.key==='story'?t.map((s,k)=>`${k+1}. ${esc(s)}`).join('<br>'):esc(this.deck[this.n].en);
-  document.querySelector('#feedback').innerHTML=`<div class="answer${ok?'':' no'}">${ok?'✓ Richtig! +1 Stern':'Noch nicht richtig.'}</div>${ok&&this.key==='story'?'':`<div class="small" style="text-align:left;max-width:640px;margin:auto">${ok?'':'Richtige Lösung:<br>'}<b>${solution}</b></div>`}`;
+  document.querySelector('#feedback').innerHTML=`<div class="answer${ok?'':' no'}">${ok?'✓ Richtig! +1 Stern':'Noch nicht richtig.'}</div>${ok&&this.key==='story'?'':`<div class="rp-solution">${ok?'':'<span class="small">Richtige Lösung</span>'}<b>${solution}</b></div>`}`;
   document.querySelector('#rp-next').innerHTML='<button class="btn" onclick="ReadingPuzzle.n++;ReadingPuzzle.render()">Next</button>';
  },
  finish(){

@@ -126,7 +126,7 @@ const ListeningLab={
   else if(this.key==='truefalse')body=`<div class="ll-pic" aria-hidden="true">${it.pic}</div><div class="gc-options"><button class="gc-option ll-tf" data-k="${it.t?0:1}" onclick="ListeningLab.check(this)">✓ True</button><button class="gc-option ll-tf" data-k="${it.t?1:0}" onclick="ListeningLab.check(this)">✗ False</button></div>`;
   else if(this.key==='details')body=`<div class="sp-text">${esc(it.q)}</div>${this.options(it.o,false,true)}`;
   else if(this.key==='order'){const w=this.words(it.say);let mixed=this.shuffle(w.map((x,k)=>({x,k})));for(let t=0;t<5&&mixed.every((m,k)=>m.x===w[k]);t++)mixed=this.shuffle(mixed);
-   body=`<div class="ll-line" id="ll-line" aria-live="polite"></div><div class="gc-options" id="ll-bank">${mixed.map(m=>`<button class="gc-card ll-word" data-w="${esc(m.x)}" onclick="ListeningLab.place(this)">${esc(m.x)}</button>`).join('')}</div><div class="controls"><button class="btn secondary" onclick="ListeningLab.undo()">↩ Undo</button><button class="btn" id="ll-check" disabled onclick="ListeningLab.checkOrder()">Check</button></div>`}
+   body=`<div class="ll-line" id="ll-line" aria-live="polite"></div><div class="gc-options" id="ll-bank">${mixed.map(m=>`<button class="gc-card ll-word" data-w="${esc(m.x)}" onclick="ListeningLab.place(this)">${esc(m.x)}</button>`).join('')}</div><div class="controls rp-tools"><button class="btn secondary" onclick="ListeningLab.undo()">↩ Undo</button><button class="btn" id="ll-check" disabled onclick="ListeningLab.checkOrder()">Check</button></div>`}
   app.innerHTML=nav(`<span>›</span><button onclick="ListeningLab.menu()">Listening Lab</button><span>›</span><b>${esc(p.title)}</b>`)+`<div class="practice"><div class="status"><span>${this.n+1} / ${this.deck.length}</span><span>✓ ${this.right}</span></div><section class="question"><div class="small">${esc(p.info)} · +1 Stern</div>${listen}${body}<div id="feedback"></div><div class="controls" id="ll-next"></div></section></div>`;
   this.say();
  },
@@ -150,7 +150,7 @@ const ListeningLab={
  checkOrder(){
   if(this.answered)return;const target=this.words(this.deck[this.n].say);if(this.picked.length!==target.length)return;this.answered=true;
   const ok=this.picked.every((b,k)=>b.dataset.w===target[k]);
-  const line=document.querySelector('#ll-line');if(line)line.classList.add(ok?'ok':'wrong');
+  const line=document.querySelector('#ll-line');if(line)line.classList.add(ok?'ok':'wrong');document.querySelector('.question')?.classList.add('rp-done');
   document.querySelectorAll('#ll-bank button,.controls .btn.secondary').forEach(b=>{if(b.closest('#ll-bank')||/Undo/.test(b.textContent))b.disabled=true});const c=document.querySelector('#ll-check');if(c)c.disabled=true;
   this.feedback(ok,esc(this.deck[this.n].say));
  },
