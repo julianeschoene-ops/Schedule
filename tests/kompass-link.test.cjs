@@ -604,3 +604,13 @@ test('vocabulary pictures: concrete words get a picture, words with brackets and
  assert.equal(c.vp('the bridge'),'🌉');assert.equal(c.vp('bus stop'),'🚏');assert.equal(c.vp('shelf, shelves'),'📚');
  assert.equal(c.vp('because'),'');assert.equal(c.vp(''),'');
 });
+
+test('new Lernnachweise (17.12.2026) pass the page check and show their own area label',()=>{
+ const tests=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/lernnachweise-20261217.json'),'utf8'));
+ assert.ok(tests.length>=20);
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8').split('\n').filter(l=>l.startsWith('function validAssessment')).join('\n')+';globalThis.va=validAssessment;',c);
+ for(const t of tests){assert.ok(c.va(t),t.task_key);assert.ok(t.label,t.task_key);
+  for(const q of t.questions){assert.equal(new Set(q.options).size,q.options.length,q.q)}}
+ const keys=new Set(tests.map(t=>t.competency_id));assert.equal(keys.size,tests.length,'one test per competency');
+});
