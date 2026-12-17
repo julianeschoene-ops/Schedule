@@ -7,7 +7,7 @@
    order:   hear a sentence, tap the words in order.       {say}
    The right option is always o[0] in the data; options are shuffled when shown. */
 const LISTENING_LAB={
- gaps:{title:'Gap dictation',icon:'🧩',info:'Listen. Tap the missing word.',items:[
+ gaps:{title:'Gap dictation',icon:'gap',info:'Listen. Tap the missing word.',items:[
   {say:'I go to school by bus.',gap:'by',o:['by','with','on']},
   {say:'My sister is ten years old.',gap:'years',o:['years','yours','ears']},
   {say:'We have English on Monday.',gap:'on',o:['on','in','at']},
@@ -29,7 +29,7 @@ const LISTENING_LAB={
   {say:'Excuse me, where is the station?',gap:'station',o:['station','nation','stadium']},
   {say:'I usually walk to school with my friend.',gap:'walk',o:['walk','work','wake']}
  ]},
- scenes:{title:'Listen and point',icon:'👉',info:'Listen to the scene. Tap the right picture.',pics:true,items:[
+ scenes:{title:'Listen and point',icon:'image',info:'Listen to the scene. Tap the right picture.',pics:true,items:[
   {say:'What’s the weather like? – Oh no, it’s raining again!',q:'What’s the weather like?',o:['🌧️','☀️','❄️','🌈']},
   {say:'Mum, I’m going to the swimming pool with Ben. – OK, have fun!',q:'Where is the boy going?',o:['🏊','🎬','📚','⚽']},
   {say:'What would you like? – A cheese sandwich, please.',q:'What does the girl want?',o:['🥪','🍕','🍦','🍎']},
@@ -47,7 +47,7 @@ const LISTENING_LAB={
   {say:'Look at the sky! – Wow, a rainbow!',q:'What can they see?',o:['🌈','🌙','⭐','✈️']},
   {say:'Do you want to watch a film tonight? – Yes, let’s go to the cinema.',q:'Where are they going?',o:['🎬','🏟️','🏫','🏥']}
  ]},
- truefalse:{title:'True or false?',icon:'✅',info:'Look at the picture. Listen. True or false?',items:[
+ truefalse:{title:'True or false?',icon:'truefalse',info:'Look at the picture. Listen. True or false?',items:[
   {pic:'🐱',say:'This is a cat.',t:true},
   {pic:'🐶',say:'This is a horse.',t:false},
   {pic:'🍎',say:'It’s a red apple.',t:true},
@@ -69,7 +69,7 @@ const LISTENING_LAB={
   {pic:'🐟',say:'This is a bird.',t:false},
   {pic:'🎸',say:'This is a guitar.',t:true}
  ]},
- details:{title:'Listen for details',icon:'🔎',info:'Listen carefully. Tap the right detail.',items:[
+ details:{title:'Listen for details',icon:'search',info:'Listen carefully. Tap the right detail.',items:[
   {say:'The train to London leaves from platform four.',q:'Von welchem Gleis fährt der Zug?',o:['Gleis 4','Gleis 14','Gleis 40']},
   {say:'The museum is open from nine to five.',q:'Wann hat das Museum geöffnet?',o:['9 bis 17 Uhr','5 bis 9 Uhr','9 bis 15 Uhr']},
   {say:'A ticket for children costs three pounds fifty.',q:'Was kostet ein Kinderticket?',o:['£3.50','£3.15','£5.30']},
@@ -87,7 +87,7 @@ const LISTENING_LAB={
   {say:'Lucy has got two brothers and one sister.',q:'Wie viele Geschwister hat Lucy?',o:['3','2','1']},
   {say:'The film starts at quarter to eight.',q:'Wann beginnt der Film?',o:['19:45 Uhr','20:15 Uhr','19:15 Uhr']}
  ]},
- order:{title:'Sentence puzzle',icon:'🔤',info:'Listen. Tap the words in the right order.',items:[
+ order:{title:'Sentence puzzle',icon:'order',info:'Listen. Tap the words in the right order.',items:[
   {say:'I live in a small town.'},
   {say:'My brother is twelve years old.'},
   {say:'We have got a black dog.'},
@@ -112,7 +112,7 @@ const ListeningLab={
  words(s){return s.replace(/[.?!,]/g,'').split(/\s+/).filter(Boolean)},
  menu(){
   location.hash='listening';
-  app.innerHTML=nav(`<span>›</span><button onclick="skills()">Skills</button><span>›</span><b>Listening Lab</b>`)+`<section class="hero"><h1>Listening Lab</h1><p>Listen and tap – no typing. 10 tasks · +1 Stern each. Use headphones if you can.</p></section><div class="grid">${Object.entries(LISTENING_LAB).map(([k,p])=>`<button class="mode" onclick="ListeningLab.start('${k}')"><span class="icon">${p.icon}</span><b>${esc(p.title)}</b><span class="small">${esc(p.info)}</span></button>`).join('')}</div>`;
+  app.innerHTML=nav(`<span>›</span><button onclick="skills()">Skills</button><span>›</span><b>Listening Lab</b>`)+`<section class="hero"><h1>Listening Lab</h1><p>Listen and tap – no typing. 10 tasks · +1 Stern each. Use headphones if you can.</p></section><div class="grid">${Object.entries(LISTENING_LAB).map(([k,p])=>`<button class="mode" onclick="ListeningLab.start('${k}')"><span class="icon">${typeof icon==='function'&&ICON_PATHS[p.icon]?icon(p.icon):p.icon}</span><b>${esc(p.title)}</b><span class="small">${esc(p.info)}</span></button>`).join('')}</div>`;
  },
  start(key){if(!LISTENING_LAB[key])return this.menu();this.key=key;this.deck=this.shuffle(LISTENING_LAB[key].items).slice(0,10);this.n=0;this.right=0;this.done=false;this.render()},
  say(){speakText(encodeURIComponent(this.deck[this.n].say))},
@@ -127,7 +127,7 @@ const ListeningLab={
   else if(this.key==='details')body=`<div class="sp-text">${esc(it.q)}</div>${this.options(it.o,false,true)}`;
   else if(this.key==='order'){const w=this.words(it.say);let mixed=this.shuffle(w.map((x,k)=>({x,k})));for(let t=0;t<5&&mixed.every((m,k)=>m.x===w[k]);t++)mixed=this.shuffle(mixed);
    body=`<div class="ll-line" id="ll-line" aria-live="polite"></div><div class="gc-options" id="ll-bank">${mixed.map(m=>`<button class="gc-card ll-word" data-w="${esc(m.x)}" onclick="ListeningLab.place(this)">${esc(m.x)}</button>`).join('')}</div><div class="controls rp-tools"><button class="btn secondary" onclick="ListeningLab.undo()">↩ Undo</button><button class="btn" id="ll-check" disabled onclick="ListeningLab.checkOrder()">Check</button></div>`}
-  app.innerHTML=nav(`<span>›</span><button onclick="ListeningLab.menu()">Listening Lab</button><span>›</span><b>${esc(p.title)}</b>`)+`<div class="practice"><div class="status"><span>${this.n+1} / ${this.deck.length}</span><span>✓ ${this.right}</span></div><section class="question"><div class="small">${esc(p.info)} · +1 Stern</div>${listen}${body}<div id="feedback"></div><div class="controls" id="ll-next"></div></section></div>`;
+  app.innerHTML=nav(`<span>›</span><button onclick="ListeningLab.menu()">Listening Lab</button><span>›</span><b>${esc(p.title)}</b>`)+`<div class="practice"><div class="status"><span>${this.n+1} / ${this.deck.length}</span><span>✓ ${this.right}</span></div><section class="question"><div class="small ex-label">${typeof icon==='function'&&ICON_PATHS[p.icon]?icon(p.icon):''}${esc(p.info)} · +1 Stern</div>${listen}${body}<div id="feedback"></div><div class="controls" id="ll-next"></div></section></div>`;
   this.say();
  },
  options(o,pics,list){const opts=this.shuffle(o.map((x,k)=>({x,k})));return pics?`<div class="pq-grid">${opts.map(v=>`<button class="pq-option" data-k="${v.k}" onclick="ListeningLab.check(this)">${v.x}</button>`).join('')}</div>`:`<div class="gc-options${list?' sp-options':''}">${opts.map(v=>`<button class="gc-option" data-k="${v.k}" onclick="ListeningLab.check(this)">${esc(v.x)}</button>`).join('')}</div>`},
