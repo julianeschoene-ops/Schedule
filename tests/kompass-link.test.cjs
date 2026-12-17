@@ -543,3 +543,19 @@ test('directions map: every gap has its answer among the choices and routes stay
   assert.match(tm.text(r),/^Go /);
  }
 });
+
+test('grammar tap mode: every task offers exactly one right answer, word cards fit, broken items are repaired',()=>{
+ const c={console,Math,localStorage:{getItem:()=>null,setItem(){}},document:{querySelector:()=>({}),getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},location:{hash:''},addEventListener(){},setInterval(){}};c.window=c;vm.createContext(c);
+ for(const f of ['data.js','grammar.js','grammar-rounds.js','grammar-curriculum.js','grammar-choice.js'])if(fs.existsSync(path.join(root,f)))vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),c);
+ vm.runInContext('globalThis.G=GRAMMAR;globalThis.GC=GrammarChoice',c);
+ const words=s=>s.replace(/\.$/,'').toLowerCase().split(/\s+/).sort().join(' ');
+ let total=0;
+ for(const [k,g] of Object.entries(c.G))for(const t of g.tasks){total++;
+  assert.ok(!/\ba my\b/i.test(t.a),k+': '+t.a);
+  if(c.GC.isOrder(t)){assert.equal(words(c.GC.chunks(t).join(' ')),words(t.a),t.q);continue}
+  for(let r=0;r<3;r++){const o=c.GC.options(k,t),acc=(t.accept||[t.a]).map(x=>x.toLowerCase());
+   assert.ok(o.length>=2,k+': '+t.q);assert.equal(o.filter(x=>acc.includes(x.toLowerCase())).length,1,k+': '+t.q+' '+JSON.stringify(o))}
+ }
+ assert.ok(total>500);
+ const neg=c.G.simple_past_negative;if(neg)for(const t of neg.tasks)if(!c.GC.isOrder(t))assert.match(t.q,/___/,t.q);
+});
