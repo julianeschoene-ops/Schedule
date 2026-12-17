@@ -9,6 +9,8 @@ const VOCAB_PICTURES={
  friend:'🧑‍🤝‍🧑',guitar:'🎸',piano:'🎹',drums:'🥁',swimming:'🏊',reading:'📖',swim:'🏊',read:'📖',sleep:'😴',clock:'🕰️',
  beach:'🏖️',mountain:'⛰️',sea:'🌊',holiday:'🧳',camera:'📷',ticket:'🎫',map:'🗺️',train:'🚆',station:'🚉',hospital:'🏥',bank:'🏦',cinema:'🎬'
 };
+// added 17.12.2026: more clear pictures for the vocabulary lists
+Object.assign(VOCAB_PICTURES,{buy:'🛍️',minute:'⏱️',germany:'🇩🇪',drive:'🚗',hole:'🕳️',scream:'😱',run:'🏃',call:'📞',write:'✍️',office:'🏢','sign language':'🤟','recording studio':'🎙️',parents:'👪',grandparents:'👵',cupboard:'🗄️',packet:'📦',clean:'🧽',instrument:'🎻','do sport':'🏃',keyboard:'🎹','go cycling':'🚴',repair:'🔧','go swimming':'🏊','take photos':'📸',chat:'💬',text:'📱',draw:'✏️',astronaut:'👩‍🚀',question:'❓','get up':'⏰','space station':'🛰️','get dressed':'👕',food:'🍲',chef:'👨‍🍳',cook:'🍳',earth:'🌍',hour:'🕐',running:'🏃',rubbish:'🗑️',tidy:'🧹',platform:'🚉','ticket office':'🎫',bird:'🐦',angry:'😠',win:'🏆',smell:'👃',fish:'🐟',tired:'😴',picnic:'🧺','ice skating':'⛸️','new year':'🎆',bake:'🧁',exam:'📝',nervous:'😬',bonfire:'🔥',concert:'🎤',cycle:'🚴',lemon:'🍋','maple syrup':'🍁',race:'🏁','pancake day':'🥞',laugh:'😂',wet:'💦',fairground:'🎡','roller coaster':'🎢',temperature:'🌡️',stormy:'⛈️',fog:'🌫️',foggy:'🌫️',mist:'🌫️',misty:'🌫️',ice:'🧊',icy:'🧊',tent:'⛺',man:'👨',woman:'👩',camp:'🏕️',sword:'🗡️',surprised:'😮'});
 function vocabPicture(en){
  if(!en)return '';
  let w=String(en).toLowerCase().trim().replace(/\s*\(.*?\)\s*/g,' ').trim().replace(/^(a|an|the|to)\s+/,'').replace(/[.!?]$/,'');
