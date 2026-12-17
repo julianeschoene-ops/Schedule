@@ -195,3 +195,7 @@ footer{color:#8b8186}
 .pq-option.ok{border-color:#3a8a6a;background:#e8f5ee}.pq-option.wrong{border-color:#c0504d;background:#fbeaea}
 .pq-word{font-size:1.4rem}
 .answer.no{color:#b03a37}
+/* Everyday English (skills pack) */
+.sp-text{font-size:1.25rem;line-height:1.5;text-align:left;background:#fdf8f2;border-radius:14px;padding:16px 18px;margin:12px auto;max-width:640px}
+.sp-options{flex-direction:column;align-items:stretch;max-width:560px;margin-left:auto;margin-right:auto}
+.sp-options .gc-option{text-align:left}

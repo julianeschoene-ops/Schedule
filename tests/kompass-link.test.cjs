@@ -568,3 +568,17 @@ test('picture quiz: every round has 4 different choices from one topic and the r
  assert.equal(new Set(all.map(x=>x.pic)).size,all.length,'no picture twice');
  for(const item of all){const o=pq.options(item);assert.equal(o.length,4,item.en);assert.equal(new Set(o.map(x=>x.en)).size,4);assert.ok(o.some(x=>x.en===item.en));assert.ok(o.every(x=>x.g===item.g))}
 });
+
+test('everyday English: every task has one right answer, distinct choices and speakable text',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'skills-pack.js'),'utf8')+'\nglobalThis.sp=SkillPack;globalThis.packs=SKILL_PACKS;',c);
+ for(const key of Object.keys(c.packs))for(let round=0;round<(key==='numbers'?30:1);round++){
+  const items=c.sp.items(key);assert.ok(items.length>=10,key);
+  for(const it of items){
+   assert.ok(it.say||it.q,key);assert.ok(it.o.length>=3,key+': '+(it.say||it.q));
+   assert.equal(new Set(it.o).size,it.o.length,key+' duplicate choice: '+JSON.stringify(it.o));
+   if(it.say)assert.ok(!it.say.includes("'"),'use ’ so the listen button works: '+it.say);
+   assert.ok(it.o.every(x=>!/undefined|NaN|^0th/.test(x)),key+': '+JSON.stringify(it.o));
+  }
+ }
+});
