@@ -531,3 +531,15 @@ test('levels keep growing with the stars and never end',()=>{
  assert.match(bar,/Level 11: <b>English Star<\/b>/);assert.match(bar,/Noch 400 Sterne bis Level 12: English Master/);
  assert.equal((bar.match(/🏅 [A-Z]/g)||[]).length,3,'only the three newest medals are listed');
 });
+
+test('directions map: every gap has its answer among the choices and routes stay on the streets',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'directions-map.js'),'utf8')+'\nglobalThis.tm=TownMap;',c);
+ const tm=c.tm;assert.equal(tm.routes.length,3);
+ for(const r of tm.routes){
+  for(const g of r.parts.filter(p=>typeof p!=='string'))assert.ok(g.o.includes(g.a),r.id+': '+g.a);
+  assert.ok(tm.place(r.from)&&tm.place(r.to),r.id);
+  for(const [x,y] of r.path)assert.ok([90,250,410].includes(x)||[80,200,320].includes(y),r.id+' leaves the streets at '+x+','+y);
+  assert.match(tm.text(r),/^Go /);
+ }
+});

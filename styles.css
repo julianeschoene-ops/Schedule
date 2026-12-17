@@ -171,3 +171,11 @@ footer{color:#8b8186}
 .guide-vocab{margin-bottom:2rem}.guide-vocab table{width:100%;border-collapse:collapse;text-align:left}.guide-vocab th,.guide-vocab td{padding:.7rem;border-bottom:1px solid #eadbdd;overflow-wrap:anywhere}.guide-vocab td{width:50%}
 
 .test-card{display:flex;flex-direction:column;min-width:0}.test-card h2{font-size:1.14rem;line-height:1.32}.test-result-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:15px}.test-score,.test-level,.test-status{display:inline-flex;align-items:center;border-radius:999px;padding:7px 10px;font-size:.8rem;line-height:1.15;font-weight:650}.test-score{background:#f0f2f6;color:#263247}.test-level{background:#f4e8eb;color:#821c30}.test-status-green{background:#def3e7;color:#176a47}.test-status-yellow{background:#fff0c4;color:#775414}.test-status-red{background:#fce2e2;color:#9b2833}.test-status-unknown{background:#edf0f4;color:#475569}.test-card-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:15px;margin-top:auto}.test-card-actions .btn{font-size:.84rem;padding:10px 12px}@media(max-width:700px){.test-card-actions .btn{flex:1}}
+/* Directions with a town map (17.12.2026) */
+.town-map{display:block;width:100%;max-width:560px;margin:8px auto 14px;border-radius:16px;background:#f6f1ea;border:1px solid #e5dccf}
+.town-map .tm-place[role=button]{cursor:pointer}
+.town-map .tm-place.picked rect{stroke:#d2691e;stroke-width:3}
+.tm-text{font-size:1.15rem;line-height:2.4}
+.tm-gap{font:inherit;font-size:1.05rem;padding:4px 8px;border-radius:10px;border:2px solid #d8cbbb;background:#fff;margin:0 2px}
+.tm-gap.ok{border-color:#36856c;background:#e7f5ee}
+.tm-gap.wrong{border-color:#bd6868;background:#fbeaea}
