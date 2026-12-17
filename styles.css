@@ -304,3 +304,19 @@ button.mode{display:flex;flex-direction:column;align-items:flex-start;justify-co
 @media(max-width:900px){.home-status .gamebar{grid-template-columns:repeat(3,minmax(0,1fr))}.home-status .gamebar>span:first-child{grid-column:auto;font-size:1rem}.home-top .home-hero .hero-copy{max-width:52%}}
 @media(max-width:600px){.home-status .gamebar{grid-template-columns:1fr 1fr}.home-status .gamebar>span:first-child{grid-column:1/-1}}
 @media(max-width:600px){.home-top .home-hero{min-height:200px;align-items:flex-start;padding:24px 22px 90px;background-size:auto 46%,cover}.home-top .home-hero .hero-copy{max-width:100%}.home-top .home-hero h1{font-size:2.3rem}.home-top .home-hero p{font-size:.98rem;margin-top:8px}}
+/* Unterseiten (17.12.2026): Stand als schmale Zeile, kleinerer Kopf, kompakter Test-Knopf */
+.crumbs+#practice-connection .practice-link{margin:0 0 12px;padding:10px 16px}
+.crumbs+#practice-connection+.gamebar{flex-wrap:nowrap;gap:8px;margin:0 0 22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 8px}
+.crumbs+#practice-connection+.gamebar>span{flex:0 0 auto;border:0;background:#fff4f2;padding:7px 11px;font-size:.86rem;white-space:nowrap}
+.crumbs+#practice-connection+.gamebar .level-progress{order:0;flex:1 1 200px;flex-direction:row;align-items:center;gap:10px;margin:0;min-width:120px}
+.crumbs+#practice-connection+.gamebar .level-progress-label{order:2;flex:0 0 auto}
+.crumbs+#practice-connection+.gamebar .level-progress-label strong,.crumbs+#practice-connection+.gamebar .level-progress small{display:none}
+.crumbs+#practice-connection+.gamebar .level-progress-label span{font-size:.82rem;padding:3px 9px}
+.crumbs+#practice-connection+.gamebar .level-track{flex:1;height:9px}
+.crumbs+#practice-connection+.gamebar .level-notice:empty{display:none}
+.hero:not(.home-hero){padding:26px 34px;margin-bottom:26px}
+.hero:not(.home-hero) h1{font-size:clamp(1.9rem,3.2vw,2.6rem)}
+.hero:not(.home-hero)::after{width:240px;height:170px;bottom:-70px}
+.unit-test-entry{display:inline-flex;flex-direction:row;align-items:center;min-height:0;width:auto;padding:13px 22px;border-radius:14px;margin:0 0 8px}
+.unit-test-entry b{font-size:1.02rem}
+@media(max-width:700px){.crumbs+#practice-connection+.gamebar{flex-wrap:wrap}.crumbs+#practice-connection+.gamebar .level-progress{flex-basis:100%}.hero:not(.home-hero){padding:22px 22px}}
