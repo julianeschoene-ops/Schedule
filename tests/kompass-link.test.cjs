@@ -597,3 +597,10 @@ test('sentence builder: every grammar gap has one right answer and every sentenc
   assert.ok(gram>=5,b.id+' needs at least 5 grammar gaps');
  }
 });
+
+test('vocabulary pictures: concrete words get a picture, words with brackets and articles too',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'vocab-pictures.js'),'utf8')+'\nglobalThis.vp=vocabPicture;',c);
+ assert.equal(c.vp('the bridge'),'🌉');assert.equal(c.vp('bus stop'),'🚏');assert.equal(c.vp('shelf, shelves'),'📚');
+ assert.equal(c.vp('because'),'');assert.equal(c.vp(''),'');
+});
