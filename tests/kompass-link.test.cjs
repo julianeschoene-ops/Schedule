@@ -518,3 +518,16 @@ test('stars earned before signing in are kept and sent once',async()=>{
  await c.link.signIn('0967','octopus');c.link.confirm();await tick();
  assert.equal(vm.runInContext('game().stars',c),54);assert.equal(vm.runInContext('PracticeJournal.payload().stars',c),4);
 });
+
+test('levels keep growing with the stars and never end',()=>{
+ const c=setup(async()=>response({}));
+ const info=n=>vm.runInContext('levelInfo('+n+')',c);
+ assert.equal(info(80).name,'English Hero');assert.equal(info(80).next.name,'Grammar Guardian');
+ assert.equal(info(1382).number,10);assert.equal(info(2000).name,'English Master');
+ assert.equal(info(2600).name,'English Legend 1');assert.equal(info(3200).name,'English Legend 2');
+ let last=0;for(let n=0;n<20000;n+=37){const l=info(n);assert.ok(l.number>=last);assert.ok(l.next.at>n);last=l.number}
+ c.localStorage.setItem('ep-game',JSON.stringify({stars:1600,streak:0,best:0,correct:0,base:0}));
+ const bar=vm.runInContext('gameBadges()',c);
+ assert.match(bar,/Level 11: <b>English Star<\/b>/);assert.match(bar,/Noch 400 Sterne bis Level 12: English Master/);
+ assert.equal((bar.match(/🏅 [A-Z]/g)||[]).length,3,'only the three newest medals are listed');
+});
