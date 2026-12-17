@@ -199,3 +199,9 @@ footer{color:#8b8186}
 .sp-text{font-size:1.25rem;line-height:1.5;text-align:left;background:#fdf8f2;border-radius:14px;padding:16px 18px;margin:12px auto;max-width:640px}
 .sp-options{flex-direction:column;align-items:stretch;max-width:560px;margin-left:auto;margin-right:auto}
 .sp-options .gc-option{text-align:left}
+/* Sentence builder */
+.wb-box{text-align:left}.wb-list{line-height:2.6;font-size:1.15rem;padding-left:1.4em}
+.wb-gap{font:inherit;padding:4px 8px;border-radius:10px;border:2px solid;margin:0 2px;background:#fff}
+.wb-free,.k-free{border-color:#6b9bd1;color:#1f4f86}.wb-gram,.k-gram{border-color:#e0a050;color:#8a4b00}
+.wb-gap.ok{border-color:#3a8a6a;background:#e8f5ee}.wb-gap.wrong{border-color:#c0504d;background:#fbeaea}
+.wb-key{padding:1px 8px;border-radius:8px;border:2px solid;font-weight:600}
