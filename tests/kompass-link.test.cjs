@@ -629,3 +629,10 @@ test('listening lab: every task can be solved by listening and has one right ans
  }
  const tf=c.LL.truefalse.items;assert.ok(tf.filter(x=>x.t).length>=6&&tf.filter(x=>!x.t).length>=6,'mix of true and false');
 });
+test('reading puzzles: every sentence has one clear order and every story five steps',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'reading-puzzle.js'),'utf8')+';globalThis.RP=READING_PUZZLES;globalThis.Puzzle=ReadingPuzzle;',c);
+ assert.ok(c.RP.build.items.length>=15&&c.RP.story.items.length>=6);
+ for(const it of c.RP.build.items){assert.ok(it.de&&/[.?!]$/.test(it.en),it.en);const w=c.Puzzle.words(it.en);assert.ok(w.length>=4,it.en);assert.match(w[0],/^[A-Z]/,it.en);assert.equal(w.slice(1).filter(x=>/^[A-Z]/.test(x)&&!['I','Saturdays'].includes(x)).length,0,'only the first word starts with a capital: '+it.en)}
+ for(const st of c.RP.story.items){assert.equal(st.s.length,5,st.title);assert.equal(new Set(st.s).size,5,st.title)}
+});

@@ -214,3 +214,6 @@ footer{color:#8b8186}
 .ll-line.ok{border-style:solid;border-color:#36856c;background:#e7f5ee}.ll-line.wrong{border-style:solid;border-color:#bd6868;background:#fbeaea}
 .ll-chip{font-size:1.15rem;padding:6px 12px;border-radius:10px;background:#fdf1e3}
 .ll-word.used{opacity:.35}
+/* Reading puzzles (17.12.2026) */
+.rp-story{flex-direction:column;align-items:stretch}.rp-story .ll-chip{display:block;text-align:left}
+.rp-sentence.used{opacity:.35}
