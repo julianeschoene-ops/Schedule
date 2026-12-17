@@ -241,3 +241,21 @@ button.mode{display:flex;flex-direction:column;align-items:flex-start;justify-co
 .ll-line:empty::before{content:'Tap the cards below …';color:#9a8f86;font-size:1rem}
 .home-icon .line-icon{width:26px;height:26px}
 .test-card .card-icon{align-self:flex-start}
+/* Heute üben (17.12.2026) */
+.mx-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin:0 0 26px;box-shadow:0 7px 22px #88202a0d}
+.mx-card-head{display:flex;gap:16px;align-items:center}
+.mx-card-head h2{margin:0 0 4px;font-size:1.35rem;color:var(--blue)}.mx-card-head p{margin:0}
+.mx-card-icon{width:52px;height:52px;padding:12px;border-radius:50%;background:#ffe4e6;color:var(--blue);flex:none}
+.mx-lengths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.mx-length{font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);text-align:left;transition:transform .12s,border-color .12s}
+.mx-length b{font-size:1.15rem;color:var(--blue)}.mx-length span{font-size:.92rem;color:#6b6470}
+.mx-length:hover,.mx-length:focus-visible{border-color:var(--blue)}.mx-length:active{transform:scale(.97)}
+.mx-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-4px 0 14px}
+.mx-dot{width:10px;height:10px;border-radius:50%;background:#eadccb}.mx-dot.done{background:var(--blue)}.mx-dot.now{background:#fff;box-shadow:0 0 0 2px var(--blue)}
+.mx-area{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--blue);font-weight:700;font-size:.92rem;margin-bottom:6px}
+.mx-area .line-icon{width:18px;height:18px}
+.mx-q{text-align:center;font-size:1.3rem}
+.mx-summary{width:100%;max-width:460px;margin:16px auto 6px;display:grid;gap:10px;text-align:left}
+.mx-row{display:grid;grid-template-columns:130px 1fr 54px;gap:10px;align-items:center}
+.mx-bar{height:10px;border-radius:99px;background:#f1e6dc;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+@media (max-width:600px){.mx-lengths{grid-template-columns:1fr}.mx-row{grid-template-columns:100px 1fr 48px}}

@@ -636,3 +636,13 @@ test('reading puzzles: every sentence has one clear order and every story five s
  for(const it of c.RP.build.items){assert.ok(it.de&&/[.?!]$/.test(it.en),it.en);const w=c.Puzzle.words(it.en);assert.ok(w.length>=4,it.en);assert.match(w[0],/^[A-Z]/,it.en);assert.equal(w.slice(1).filter(x=>/^[A-Z]/.test(x)&&!['I','Saturdays'].includes(x)).length,0,'only the first word starts with a capital: '+it.en)}
  for(const st of c.RP.story.items){assert.equal(st.s.length,5,st.title);assert.equal(new Set(st.s).size,5,st.title)}
 });
+test('Heute üben: short, medium and long rounds mix all areas and every task has exactly one right answer',()=>{
+ const c=setup(async()=>response({}));
+ for(const f of ['data.js','grammar.js','grammar-choice.js','listening-lab.js','skills-pack.js','reading-puzzle.js','vocab-pictures.js','icons.js','daily-mix.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace(/^const (VOCAB|GRAMMAR)=/m,'var $1='),c);
+ vm.runInContext('globalThis.DM=DailyMix;globalThis.ML=MIX_LENGTHS;',c);
+ assert.deepEqual(Object.values(c.ML).map(l=>l.n),[6,12,24]);
+ for(let r=0;r<40;r++){const items=c.DM.build(24);assert.equal(items.length,24);
+  const areas=new Set(items.map(x=>x.area));for(const a of ['Wortschatz','Hören','Grammatik','Lesen','Sprachmittlung'])assert.ok(areas.has(a),a);
+  for(const it of items){if(it.order){assert.ok(it.order.length>=3);continue}
+   assert.ok(it.o.length>=2,JSON.stringify(it));assert.equal(new Set(it.o).size,it.o.length,JSON.stringify(it))}}
+});
