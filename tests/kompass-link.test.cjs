@@ -582,3 +582,18 @@ test('everyday English: every task has one right answer, distinct choices and sp
   }
  }
 });
+
+test('sentence builder: every grammar gap has one right answer and every sentence ends properly',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'writing-builder.js'),'utf8')+'\nglobalThis.wb=WRITING_BUILDS;',c);
+ assert.ok(c.wb.length>=4);
+ for(const b of c.wb){assert.ok(b.sentences.length>=5,b.id);let gram=0;
+  for(const s of b.sentences){
+   for(const p of s){assert.ok(typeof p==='string'||Array.isArray(p.c)||(p.g&&Array.isArray(p.o)),b.id+': '+JSON.stringify(p));
+    if(p.g){gram++;assert.ok(!p.o.includes(p.g),b.id+': '+p.g);assert.equal(new Set(p.o).size,p.o.length)}
+    if(p.c)assert.ok(p.c.length>=2)}
+   const last=s[s.length-1];assert.ok(typeof last==='string'&&/[.?!]$/.test(last),b.id+' sentence must end with a full stop');
+  }
+  assert.ok(gram>=5,b.id+' needs at least 5 grammar gaps');
+ }
+});
