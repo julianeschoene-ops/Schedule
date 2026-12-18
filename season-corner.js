@@ -158,10 +158,11 @@ const SeasonCorner={
    const fits=(w,r,c,dr,dc)=>{let cross=0;if(at(r-dr,c-dc)||at(r+dr*w.length,c+dc*w.length))return -1;
     for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i,g=at(rr,cc);if(g){if(g!==w[i])return -1;cross++}else if(at(rr+dc,cc+dr)||at(rr-dc,cc-dr))return -1}
     return cross};
+   const inBox=(r1,c1,r2,c2)=>{const k=[...grid.keys()].map(k=>k.split(',').map(Number)),rs=[r1,r2,...k.map(x=>x[0])],cs=[c1,c2,...k.map(x=>x[1])];return Math.max(...rs)-Math.min(...rs)<12&&Math.max(...cs)-Math.min(...cs)<12};
    const put=(x,r,c,dr,dc)=>{for(let i=0;i<x.w.length;i++)grid.set((r+dr*i)+','+(c+dc*i),x.w[i]);placed.push({...x,r,c,dr,dc})};
    put(words[0],0,0,0,1);
    for(const x of words.slice(1)){if(placed.length>=8)break;let opts=[];
-    for(const p of placed)for(let i=0;i<p.w.length;i++)for(let j=0;j<x.w.length;j++){if(p.w[i]!==x.w[j])continue;const dr=p.dc,dc=p.dr,r=p.r+p.dr*i-dr*j,c=p.c+p.dc*i-dc*j;const f=fits(x.w,r,c,dr,dc);if(f>0)opts.push({r,c,dr,dc,f})}
+    for(const p of placed)for(let i=0;i<p.w.length;i++)for(let j=0;j<x.w.length;j++){if(p.w[i]!==x.w[j])continue;const dr=p.dc,dc=p.dr,r=p.r+p.dr*i-dr*j,c=p.c+p.dc*i-dc*j;const f=fits(x.w,r,c,dr,dc);if(f>0&&inBox(r,c,r+dr*(x.w.length-1),c+dc*(x.w.length-1)))opts.push({r,c,dr,dc,f})}
     if(opts.length){const m=Math.max(...opts.map(o=>o.f));const o=this.shuffle(opts.filter(o=>o.f===m))[0];put(x,o.r,o.c,o.dr,o.dc)}}
    const rs=[...grid.keys()].map(k=>+k.split(',')[0]),cs=[...grid.keys()].map(k=>+k.split(',')[1]);
    const h=Math.max(...rs)-Math.min(...rs)+1,w=Math.max(...cs)-Math.min(...cs)+1;
