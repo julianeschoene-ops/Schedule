@@ -646,3 +646,17 @@ test('Heute üben: short, medium and long rounds mix all areas and every task ha
   for(const it of items){if(it.order){assert.ok(it.order.length>=3);continue}
    assert.ok(it.o.length>=2,JSON.stringify(it));assert.equal(new Set(it.o).size,it.o.length,JSON.stringify(it))}}
 });
+test('season corner: every day has a season, crosswords and word searches are consistent',()=>{
+ const c=setup(async()=>response({}));
+ vm.runInContext(fs.readFileSync(path.join(root,'season-corner.js'),'utf8')+';globalThis.SC=SeasonCorner;globalThis.SS=SEASONS;',c);
+ const seen=new Set();for(let d=new Date(2027,0,1);d.getFullYear()===2027;d.setDate(d.getDate()+1)){const k=c.SC.current(new Date(d));assert.ok(c.SS[k],String(d));seen.add(k)}
+ assert.deepEqual([...seen].sort(),['autumn','christmas','spring','summer','winter']);
+ assert.equal(c.SC.current(new Date(2026,11,18)),'christmas');assert.equal(c.SC.current(new Date(2027,0,5)),'christmas');assert.equal(c.SC.current(new Date(2027,6,1)),'summer');
+ for(const [k,s] of Object.entries(c.SS)){
+  assert.ok(s.words.length>=14&&s.riddles.length>=5&&s.jokes.length>=4,k);
+  for(const r of s.riddles){const names=[r.a,...r.o].map(x=>x[0]);assert.equal(new Set(names).size,names.length,r.q)}
+  for(let t=0;t<15;t++){const cw=c.SC.buildCrossword(s.words);assert.ok(cw.placed.length>=6,k+' crossword '+cw.placed.length);assert.ok(cw.w<=12&&cw.h<=12);
+   const cells={};for(const p of cw.placed)for(let i=0;i<p.w.length;i++){const key=(p.r+p.dr*i)+','+(p.c+p.dc*i);if(cells[key])assert.equal(cells[key],p.w[i]);cells[key]=p.w[i]}
+   assert.equal(new Set(cw.placed.map(p=>p.w)).size,cw.placed.length)}
+ }
+});
