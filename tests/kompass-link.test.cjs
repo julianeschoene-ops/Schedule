@@ -278,6 +278,23 @@ test('new vocabulary tests receive no answer key and use the server result only'
  assert.equal(sent[0].body.p_answers.length,23);assert.equal(sent[0].body.p_answers[0].points,undefined);assert.equal(sent[0].body.p_points,undefined);
  assert.equal(c.link.attempt.status,'saved');assert.match(summary.innerHTML,/30\/52/);assert.match(summary.innerHTML,/Niveau G/);assert.match(summary.innerHTML,/Erreicht/);assert.match(summary.innerHTML,/vorläufig/);
 });
+test('common tests run in order: no jumping ahead, no early submit, skip is recorded as not yet',async()=>{
+ const task={...catalog[0],differentiated:true,sample_size:20,question_count:20,kind:'vocabulary'},sent=[];
+ const c=setup(async(url,init)=>{
+  if(url.endsWith('resolve_code_v2'))return response({ok:true,first_name:'Alex'});
+  if(url.endsWith('start_common_vocab'))return response({ok:true,id:'issued-test',format:'common_depth_v1',test_date:'2026-10-24',target_count:20,max_points:52,items:Array.from({length:23},(_,n)=>({word_id:'word-'+n,item_id:'item-'+n,level:n<15?'G':n<20?'M':'E',prompt:'p'+n,kind:n<15?'de-en':n<20?'meaning':'sentence',max_points:2}))});
+  sent.push({url});return response({saved:true,points:0,max_points:52,feedback:[]});
+ },'',[task]);
+ c.document.getElementById=id=>id==='ans'?{value:'x'}:null;c.alert=()=>{};
+ await authenticate(c);await vm.runInContext("startAssessment('u4-test-1')",c);
+ vm.runInContext("VocabTest.part('E')",c);assert.equal(vm.runInContext('i',c),0);
+ let html=c.document.querySelector().innerHTML;assert.doesNotMatch(html,/Test abgeben/);assert.match(html,/Das kann ich noch nicht/);
+ vm.runInContext("VocabTest.finish()",c);assert.equal(sent.length,0);
+ vm.runInContext("VocabTest.answer(true)",c);assert.equal(vm.runInContext('VocabTest.answers[0].given',c),'');assert.equal(vm.runInContext('i',c),1);
+ vm.runInContext("VocabTest.part('G')",c);assert.equal(vm.runInContext('i',c),0);
+ vm.runInContext("for(let n=0;n<15;n++)VocabTest.answer(true)",c);assert.equal(vm.runInContext('i',c),15);
+ html=c.document.querySelector().innerHTML;assert.match(html,/nicht übersetzen/);assert.doesNotMatch(html,/Test abgeben/);
+});
 test('home has one introduction and clear practice, tests and history navigation',()=>{
  const c=setup(async()=>response({}));const html=c.document.querySelector().innerHTML;
  assert.ok(html.includes('home-actions'));assert.equal((html.match(/Zum Testbereich/g)||[]).length,1);assert.ok(html.includes('Meine Tests'));assert.ok(!html.includes('G / M / E ermitteln'));
