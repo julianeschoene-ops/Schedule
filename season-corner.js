@@ -113,11 +113,11 @@ const SeasonCorner={
  menu(){
   const s=this.season();location.hash=this.preview?'season-'+this.preview:'season';
   const games=[];
-  if(this.current()==='christmas')games.push(['advent','🗓️','Advent calendar','Öffne jeden Tag ein Türchen bis Heiligabend.']);
+  if(this.current()==='christmas')games.push(['advent','🗓️','Advent calendar','Öffne jeden Tag ein Türchen bis Heiligabend.']);if(this.current()==='christmas'&&typeof ChristmasCard!=='undefined')games.push(['card','💌','Christmas card','Gestalte eine englische Weihnachtskarte und drucke sie aus.']);
   games.push(['crossword','🧩','Crossword','Kreuzworträtsel mit Bildern als Hinweis.'],['search','🔍','Word search','Finde die versteckten Wörter im Buchstabengitter.'],['scramble','🔀','Word scramble','Die Buchstaben sind durcheinander – tippe sie richtig.'],['riddles','🤔','Who am I?','Lies das Rätsel und tippe die Lösung.'],['jokes','😄','Jokes','Englische Witze – kannst du die Pointe erraten?']);
   app.innerHTML=this.crumbs()+`<section class="hero sc-hero sc-${this.current()}"><div><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p></div><span class="sc-hero-deco" aria-hidden="true">${s.emoji}</span></section><div class="grid sc-games">${games.map(([k,e,t,d])=>`<button class="mode sc-game" onclick="SeasonCorner.open('${k}')"><span class="icon sc-emoji" aria-hidden="true">${e}</span><b>${t}</b><span class="small">${d}</span></button>`).join('')}</div>`;
  },
- open(k){if(k==='advent')return this.advent();if(k==='crossword')return this.crossword();if(k==='search')return this.search();if(k==='scramble')return this.scramble();if(k==='riddles')return this.riddles();if(k==='jokes')return this.jokes();this.menu()},
+ open(k){if(k==='advent')return this.advent();if(k==='card'&&typeof ChristmasCard!=='undefined')return ChristmasCard.open();if(k==='crossword')return this.crossword();if(k==='search')return this.search();if(k==='scramble')return this.scramble();if(k==='riddles')return this.riddles();if(k==='jokes')return this.jokes();this.menu()},
  journal(title,right,total){if(typeof PracticeJournal!=='undefined')PracticeJournal.activity(this.season().title+' · '+title,right,total)},
  say(w){if(typeof speakText==='function')speakText(encodeURIComponent(w))},
 
