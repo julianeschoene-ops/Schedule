@@ -50,7 +50,7 @@ const TownMap={
   let task;
   if(mode==='fill'){let n=0;task=`<div class="small">Look at the map: from the ${esc(from.name)} ${from.icon} to the ${esc(to.name)} ${to.icon}. Choose the right words.</div><p class="tm-text">${r.parts.map(p=>typeof p==='string'?esc(p):`<select class="tm-gap" data-gap="${n++}" aria-label="Lücke ${n}"><option value="">…</option>${this.shuffle(p.o).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`).join('')}</p><div id="tm-feedback"></div><div class="controls"><button class="btn" onclick="TownMap.check()">Check</button></div>`}
   else task=`<div class="small">You are at the ${esc(from.name)} ${from.icon}. Read the directions and tap the place where you arrive.</div><p class="tm-text"><b>${esc(this.text(r))}</b></p><div id="tm-feedback"></div>`;
-  app.innerHTML=nav(`<span>›</span><button onclick="skills()">Skills</button><span>›</span><b>Give directions</b>`)+`<section class="hero"><h1>Give directions</h1><p>Use the map. No typing – choose or tap.</p></section>${tabs}<section class="question">${this.svg(r,mode==='fill')}${task}</section><div class="controls"><button class="btn secondary" onclick="TownMap.open('${mode}')">Next route →</button></div>`;
+  app.innerHTML=nav(`<span>›</span><button onclick="skills()">Skills</button><span>›</span><b>Give directions</b>`)+`<section class="hero"><h1>Give directions</h1><p>Use the map. No typing – choose or tap.</p></section>${tabs}<section class="question tm-layout"><div class="tm-map">${this.svg(r,mode==='fill')}</div><div class="tm-task">${task}</div></section><div class="controls"><button class="btn secondary" onclick="TownMap.open('${mode}')">Next route →</button></div>`;
  },
  check(){
   const gaps=this.route.parts.filter(p=>typeof p!=='string');let right=0;

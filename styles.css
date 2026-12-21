@@ -176,6 +176,13 @@ footer{color:#8b8186}
 .town-map .tm-place[role=button]{cursor:pointer}
 .town-map .tm-place.picked rect{stroke:#d2691e;stroke-width:3}
 .tm-text{font-size:1.15rem;line-height:2.4}
+.tm-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}
+.tm-layout .town-map{margin:0 auto 6px}
+.tm-layout .tm-legend{text-align:center;margin:0}
+.tm-task{text-align:left}
+.tm-task .tm-text{font-size:1.2rem;line-height:2.6;margin:12px 0}
+.tm-task .controls{justify-content:flex-start}
+@media (max-width:760px){.tm-layout{grid-template-columns:1fr;gap:10px}.tm-task .controls{justify-content:center}}
 .tm-gap{font:inherit;font-size:1.05rem;padding:4px 8px;border-radius:10px;border:2px solid #d8cbbb;background:#fff;margin:0 2px}
 .tm-gap.ok{border-color:#36856c;background:#e7f5ee}
 .tm-gap.wrong{border-color:#bd6868;background:#fbeaea}
